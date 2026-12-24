@@ -1,0 +1,97 @@
+---
+title: "[Challenge name]"
+description: "[One or two sentences that explain the challenge and the approach without giving away the flag.]"
+date: "2026-01-01"
+category: "Web"
+competition: "[Competition name and year]"
+difficulty: "Introductory"
+author: "[CTFtime username]"
+tags: ["[tag-one]", "[tag-two]"]
+draft: true
+---
+
+{/*
+  HOW TO USE THIS TEMPLATE
+  1. Copy this file to content/writeups/<slug>.mdx.
+     The filename is the URL: lowercase letters, numbers and hyphens only.
+     Example: content/writeups/example-challenge.mdx -> /writeups/example-challenge
+  2. Fill in every frontmatter field.
+     category must be one of: Web, Crypto, Forensics, OSINT, Reverse Engineering, Pwn,
+     Blockchain, Miscellaneous.
+     difficulty must be one of: Introductory, Intermediate, Advanced.
+     author must match a member's CTFtime username exactly.
+     readingTime is optional; leave it out and it is calculated from the body.
+     draft: true hides the writeup. Change it to false only when it is ready to publish.
+  3. Replace every bracketed placeholder and delete any section you do not need.
+  4. Never publish invented results, flags, team claims or member details.
+
+  AVAILABLE COMPONENTS
+  <Callout type="note|tip|warning|flag" title="Optional title">...</Callout>
+*/}
+
+Opening paragraph. State what the challenge gave you, what the goal was, and the short version of how you approached it. Write in plain language and keep the first paragraph useful on its own.
+
+<Callout type="note" title="Before you start">
+Use callouts for context, warnings, hints or the recovered flag. Keep them short and specific to this challenge.
+</Callout>
+
+## Overview
+
+Describe the handout: files, URLs, service addresses, attachments and any rules from the challenge description. Link or reference only material that can be shared responsibly.
+
+| Item | Detail |
+| --- | --- |
+| Category | [Category] |
+| Handout | [File names or service type] |
+| Goal | [What the challenge asks for] |
+
+## Analysis
+
+Walk through how you understood the problem. Explain the reasoning behind each step, not just the commands you ran.
+
+### Step 1: [First meaningful observation]
+
+Explain what you noticed and why it mattered.
+
+```bash showLineNumbers {2}
+# Commands and short snippets are easier to follow with line numbers.
+file handout.bin
+strings -n 8 handout.bin | head
+```
+
+### Step 2: [Exploit or solution path]
+
+Use numbered steps when order matters.
+
+1. Describe the first action.
+2. Describe what it revealed.
+3. Show the resulting script or payload.
+
+```python showLineNumbers
+# Rehype Pretty Code highlights this block with the site's crimson and grey palette.
+def solve(data: bytes) -> str:
+    result = bytes(byte ^ 0x2A for byte in data)
+    return result.decode("utf-8", errors="replace")
+```
+
+<Callout type="tip" title="Lesson learned">
+Record the one idea you want a teammate to remember the next time they meet a similar challenge.
+</Callout>
+
+## Solution
+
+Summarise the complete path to the flag, including the final payload or script. Mention dead ends only when they teach something useful.
+
+<Callout type="flag" title="Flag">
+`[flag{replace-with-the-real-flag}]`
+</Callout>
+
+## Takeaways
+
+- What made this challenge interesting.
+- What you would try earlier next time.
+- Which tools or references helped.
+
+## References
+
+- [Reference title](https://example.com) with a short note on why it is useful.
