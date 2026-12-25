@@ -1,7 +1,5 @@
 import "server-only";
-import { existsSync, mkdirSync } from "node:fs";
-import { join } from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import { sql, storageConfigured } from "@/lib/storage";
 import { members, type Member } from "@/data/members";
 import { competitions, competitionMeta, type Competition } from "@/data/competitions";
 import { team } from "@/data/team";
@@ -25,28 +23,8 @@ export interface SiteContent {
   revision: number;
 }
 
-const directory = join(process.cwd(), ".local");
-const filename = join(directory, "site.sqlite");
-let database: DatabaseSync | undefined;
-
-export function siteDatabase() {
-  if (!database) {
-    mkdirSync(directory, { recursive: true });
-    const db = new DatabaseSync(filename, { timeout: 5000 });
-    db.exec(`
-      CREATE TABLE IF NOT EXISTS content (
-        id INTEGER PRIMARY KEY CHECK(id = 1), revision INTEGER NOT NULL, body TEXT NOT NULL
-      );
-      CREATE TABLE IF NOT EXISTS admin_sessions (digest TEXT PRIMARY KEY, expires INTEGER NOT NULL);
-      CREATE TABLE IF NOT EXISTS failed_logins (time INTEGER NOT NULL);
-    `);
-    database = db;
-  }
-  return database;
-}
-
-export function getSite(): SiteContent {
-  const row = existsSync(filename) && siteDatabase().prepare("SELECT body FROM content WHERE id = 1").get();
+export async function getSite(): Promise<SiteContent> {
+  const [row] = storageConfigured ? await sql`SELECT body FROM content WHERE id = 1` : [];
   if (row) return { participation: {}, ...JSON.parse(String(row.body)) };
   return {
     players: [...members],
@@ -59,13 +37,14 @@ export function getSite(): SiteContent {
   };
 }
 
-export function saveSite(site: SiteContent) {
+export async function saveSite(site: SiteContent) {
   // Compare and publish in one statement so a stale editor cannot replace newer changes.
   const next = { ...site, revision: site.revision + 1 };
-  const result = siteDatabase().prepare(`
-    INSERT INTO content (id, revision, body) VALUES (1, ?, ?)
+  const result = await sql`
+    INSERT INTO content (id, revision, body) VALUES (1, ${next.revision}, ${JSON.stringify(next)})
     ON CONFLICT(id) DO UPDATE SET revision = excluded.revision, body = excluded.body
-    WHERE content.revision = ?
-  `).run(next.revision, JSON.stringify(next), site.revision);
-  return result.changes === 1;
+    WHERE content.revision = ${site.revision}
+    RETURNING revision
+  `;
+  return result.length === 1;
 }

@@ -12,7 +12,7 @@ import type { Competition } from "@/data/competitions";
 import type { TeamEvent } from "@/lib/team-events";
 import { publish, signIn, signOut } from "./actions";
 
-export function Login({ enabled, minimumLength }: { enabled: boolean; minimumLength: number }) {
+export function Login({ setupMessage }: { setupMessage: string }) {
   const [showPassword, setShowPassword] = useState(false);
   const [error, action, pending] = useActionState(signIn, "");
   return (
@@ -20,7 +20,7 @@ export function Login({ enabled, minimumLength }: { enabled: boolean; minimumLen
       <div>
         <h1>Team admin<span>.</span></h1>
         <p>Sign in to update the roster, competition results and homepage.</p>
-        {enabled ? (
+        {!setupMessage ? (
           <form action={action}>
             <label htmlFor="admin-password">Admin password</label>
             <div className="password-field">
@@ -50,7 +50,7 @@ export function Login({ enabled, minimumLength }: { enabled: boolean; minimumLen
               </details>
             )}
           </form>
-        ) : <p>Set ADMIN_PASSWORD in .env.local to at least {minimumLength} characters and restart the server.</p>}
+        ) : <p role="status">{setupMessage}</p>}
       </div>
     </section>
   );

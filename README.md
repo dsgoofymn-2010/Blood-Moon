@@ -74,11 +74,17 @@ Every social link is **hidden everywhere** while its variable is empty or unset.
 
 ## Editing team data
 
-Open /admin to manage players, competition results, the homepage tagline and About text. Set ADMIN_PASSWORD in .env.local to a unique random value of at least 20 characters (17 for local development) and restart the server. Sign-in is disabled when the password is missing or too short.
+Open `/admin` to manage players, competition results, the homepage tagline and About text. Set `ADMIN_PASSWORD` to a unique random value of at least 17 characters. For local development, set it in `.env.local` and restart the server.
+
+### Vercel setup
+
+1. In the project's **Storage** tab connect a dedicated Neon Postgres database to **Production**. Use password authentication and keep the default `DATABASE_URL` variable name. The server creates the tables on first use.
+2. Under **Settings → Environment Variables**, set `ADMIN_PASSWORD` for Production as a sensitive variable. Keep both variables server-only. Use a separate database and password for preview deployments if needed.
+3. Redeploy and visit `/admin`. The public site can display the repository defaults without a database, but Vercel sign-in requires both settings. Sessions, login limits and published edits use Postgres across deployments.
 
 In **Participation**, select a recent or upcoming CTF, check the participating players and choose **Save participation**. The CTF count beside a player opens their competition checklist. Enter each player’s CTF points in either checklist. A blank score displays as pending. Participation and points appear in the public roster and player profiles and carry over when a result uses the same CTFtime event URL. Add LinkedIn and TryHackMe profile URLs under **Players**.
 
-The first save stores the roster, results, participation and homepage text together in .local/site.sqlite. Subsequent edits use that snapshot. Keep this file on a persistent writable volume for a single Node server, and include it in backups. The password and database are excluded from Git.
+The first save stores the roster, results, participation and homepage text together. Subsequent edits use that snapshot. Outside Vercel, leaving `DATABASE_URL` empty uses `.local/site.sqlite` on a single Node server. Back up that file and keep it out of Git. Local edits are not automatically copied to Postgres.
 
 The initial data and file-managed content live in these files:
 

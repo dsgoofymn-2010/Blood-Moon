@@ -134,7 +134,7 @@ function updateResult(site: SiteContent, form: FormData) {
 
 export async function publish(form: FormData) {
   if (!(await isAdmin())) return "Session expired. Reload to sign in again.";
-  const site = getSite();
+  const site = await getSite();
   const conflict = "The site changed while you were editing. Reload to get the latest version.";
   if (field(form, "revision") !== String(site.revision)) return conflict;
   const section = field(form, "section");
@@ -154,7 +154,7 @@ export async function publish(form: FormData) {
     }
   } else return "Choose a section.";
   if (error) return error;
-  if (!saveSite(site)) return conflict;
+  if (!(await saveSite(site))) return conflict;
   revalidatePath("/", "layout");
   revalidatePath("/sitemap.xml");
   return null;

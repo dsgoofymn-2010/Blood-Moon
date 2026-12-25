@@ -15,8 +15,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-export default function HomePage() {
-  const site = getSite();
+export default async function HomePage() {
+  const site = await getSite();
   const writeups = getAllWriteups();
   const writeupMetas = writeups.map(toWriteupMeta);
   const arsenalWriteups = writeups.map((writeup) => ({

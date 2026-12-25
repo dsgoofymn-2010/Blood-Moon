@@ -6,7 +6,7 @@ import { getAllWriteups } from "@/lib/writeups";
 
 export const dynamic = "force-dynamic";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastModified = new Date();
 
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -30,7 +30,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
-  const memberRoutes: MetadataRoute.Sitemap = getSite().players.map((member) => ({
+  const memberRoutes: MetadataRoute.Sitemap = (await getSite()).players.map((member) => ({
     url: `${siteUrl}${getMemberPageHref(member)}`,
     lastModified,
     changeFrequency: "monthly",

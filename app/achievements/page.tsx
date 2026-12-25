@@ -19,8 +19,8 @@ async function TeamStandings() {
   return <CTFtimePanel result={await getCTFtimeTeam()} />;
 }
 
-export default function AchievementsPage() {
-  const site = getSite();
+export default async function AchievementsPage() {
+  const site = await getSite();
   return (
     <Achievements
       page

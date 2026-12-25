@@ -1,13 +1,19 @@
 import "server-only";
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
-import { siteDatabase } from "@/lib/site";
+import { onVercel, sql, storageConfigured } from "@/lib/storage";
 
 const cookieName = "bloodmoon_admin";
 const lifetime = 8 * 60 * 60;
 const password = process.env.ADMIN_PASSWORD ?? "";
-export const minimumPasswordLength = process.env.NODE_ENV === "development" ? 17 : 20;
-export const adminEnabled = password.length >= minimumPasswordLength;
+const minimumPasswordLength = 17;
+export const setupMessage = !storageConfigured
+  ? "Connect Postgres to this Vercel project, set DATABASE_URL and ADMIN_PASSWORD, then redeploy."
+  : password.length < minimumPasswordLength
+    ? onVercel
+      ? "Set ADMIN_PASSWORD to at least 17 characters in Vercel under Settings → Environment Variables, then redeploy."
+      : "Set ADMIN_PASSWORD to at least 17 characters in .env.local and restart the server."
+    : "";
 
 function sessionDigest(token: string) {
   return createHmac("sha256", password).update(token).digest("hex");
@@ -15,30 +21,35 @@ function sessionDigest(token: string) {
 
 export async function isAdmin() {
   const token = (await cookies()).get(cookieName)?.value;
-  if (!adminEnabled || !token) return false;
-  return !!siteDatabase().prepare(
-    "SELECT 1 FROM admin_sessions WHERE digest = ? AND expires > ?",
-  ).get(sessionDigest(token), Date.now());
+  if (setupMessage || !token) return false;
+  const [session] = await sql`
+    SELECT 1 FROM admin_sessions WHERE digest = ${sessionDigest(token)} AND expires > ${Date.now()}
+  `;
+  return !!session;
 }
 
 export async function startSession(input: string) {
-  if (!adminEnabled) return "Set ADMIN_PASSWORD in .env.local to enable sign-in.";
-  const db = siteDatabase();
+  if (setupMessage) return setupMessage;
   const now = Date.now();
-  db.prepare("DELETE FROM failed_logins WHERE time < ?").run(now - 60000);
-  const failures = db.prepare("SELECT COUNT(*) AS count FROM failed_logins").get();
-  if (Number(failures?.count) >= 6) return "Too many attempts. Try again in a minute.";
+  const [attempt] = await sql`
+    INSERT INTO login_limit (id, attempts, resets) VALUES (1, 1, ${now + 60000})
+    ON CONFLICT(id) DO UPDATE SET
+      attempts = CASE WHEN login_limit.resets <= ${now} THEN 1 ELSE login_limit.attempts + 1 END,
+      resets = CASE WHEN login_limit.resets <= ${now} THEN excluded.resets ELSE login_limit.resets END
+    WHERE login_limit.resets <= ${now} OR login_limit.attempts < 6
+    RETURNING attempts
+  `;
+  if (!attempt) return "Too many attempts. Try again in a minute.";
 
   const hash = (value: string) => createHash("sha256").update(value).digest();
   if (!timingSafeEqual(hash(input), hash(password))) {
-    db.prepare("INSERT INTO failed_logins VALUES (?)").run(now);
     return "Incorrect password.";
   }
 
-  db.exec("DELETE FROM failed_logins");
-  db.prepare("DELETE FROM admin_sessions WHERE expires <= ?").run(now);
+  await sql`DELETE FROM login_limit WHERE id = 1`;
+  await sql`DELETE FROM admin_sessions WHERE expires <= ${now}`;
   const token = randomBytes(32).toString("base64url");
-  db.prepare("INSERT INTO admin_sessions VALUES (?, ?)").run(sessionDigest(token), now + lifetime * 1000);
+  await sql`INSERT INTO admin_sessions (digest, expires) VALUES (${sessionDigest(token)}, ${now + lifetime * 1000})`;
   (await cookies()).set(cookieName, token, {
     httpOnly: true,
     sameSite: "strict",
@@ -51,6 +62,6 @@ export async function startSession(input: string) {
 export async function endSession() {
   const jar = await cookies();
   const token = jar.get(cookieName)?.value;
-  if (token) siteDatabase().prepare("DELETE FROM admin_sessions WHERE digest = ?").run(sessionDigest(token));
+  if (token && storageConfigured) await sql`DELETE FROM admin_sessions WHERE digest = ${sessionDigest(token)}`;
   jar.set(cookieName, "", { path: "/admin", maxAge: 0 });
 }

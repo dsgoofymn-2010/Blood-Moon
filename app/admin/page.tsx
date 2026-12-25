@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { adminEnabled, isAdmin, minimumPasswordLength } from "@/lib/admin";
+import { isAdmin, setupMessage } from "@/lib/admin";
 import { getSite } from "@/lib/site";
 import { getTeamEvents } from "./participation";
 import { Dashboard, Login } from "./Dashboard";
@@ -11,13 +11,13 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminPage() {
-  const site = await isAdmin() ? getSite() : null;
+  const site = await isAdmin() ? await getSite() : null;
   return (
     <div className="admin container-shell">
       {site ? (
         <Dashboard site={site} events={await getTeamEvents(site)} />
       ) : (
-        <Login enabled={adminEnabled} minimumLength={minimumPasswordLength} />
+        <Login setupMessage={setupMessage} />
       )}
     </div>
   );

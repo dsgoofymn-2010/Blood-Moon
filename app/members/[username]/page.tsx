@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: Props) {
 }
 
 export default async function MemberPage({ params }: Props) {
-  const site = getSite();
+  const site = await getSite();
   const { players } = site;
   const member = getMemberByUsername((await params).username, players);
   if (!member) notFound();
