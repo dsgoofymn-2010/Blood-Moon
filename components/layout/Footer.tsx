@@ -14,10 +14,11 @@ import { getNextUpcomingEvent } from "@/data/events";
 import { safeExternalUrl } from "@/lib/utils";
 
 const FOOTER_LINKS = [
-  { label: "Home", href: "/" },
+  { label: "Home", href: "/#home" },
   { label: "About", href: "/#about" },
   { label: "Arsenal", href: "/#arsenal" },
-  { label: "Members", href: "/#members" },
+  { label: "Weekly CTF", href: "/weekly" },
+  { label: "Players", href: "/#members" },
   { label: "Achievements", href: "/achievements" },
   { label: "Writeups", href: "/writeups" },
 ];
@@ -44,10 +45,6 @@ export function Footer() {
 
   return (
     <footer className="relative overflow-hidden border-t border-line bg-[#040404]">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-40 top-0 h-[28rem] w-[28rem] rounded-full bg-blood/10 blur-[130px]"
-      />
       <div className="container-shell relative pt-16 sm:pt-20">
         <div className="grid gap-12 pb-16 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-5">
@@ -80,7 +77,7 @@ export function Footer() {
               className="group flex items-center justify-between gap-4 border-y border-line py-4 transition-colors hover:border-[#5a2020]"
             >
               <span>
-                <span className="block font-mono text-[0.65rem] uppercase tracking-[0.16em] text-smoke">
+                <span className="block font-mono text-xs uppercase tracking-[0.16em] text-smoke">
                   CTFtime
                 </span>
                 <span className="mt-1 block font-sans text-base text-ink transition-colors group-hover:text-crimson">
@@ -129,15 +126,11 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="relative -mx-1 overflow-hidden" aria-hidden="true">
-          <p className="footer-watermark select-none text-center">Bl0odM0on</p>
-        </div>
-
-        <div className="mt-8 flex flex-col gap-3 border-t border-line py-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-[#8b8b8b]">
+        <div className="flex flex-col gap-3 border-t border-line py-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#8b8b8b]">
             &copy; {year} Bl0odM0on. All rights reserved.
           </p>
-          <p className="flex items-center gap-3 font-mono text-[0.62rem] uppercase tracking-[0.14em] text-[#8b8b8b]">
+          <p className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.14em] text-[#8b8b8b]">
             <span lang="ja" className="font-jp text-xs tracking-[0.28em] text-[#a33]">
               血月
             </span>

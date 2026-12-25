@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Achievements } from "@/components/home/Achievements";
 import { CTFtimePanel } from "@/components/home/CTFtimePanel";
@@ -13,8 +14,19 @@ export const metadata: Metadata = createPageMetadata({
   path: "/achievements",
 });
 
-export default async function AchievementsPage() {
-  const ctftime = await getCTFtimeTeam();
+async function TeamStandings() {
+  return <CTFtimePanel result={await getCTFtimeTeam()} />;
+}
 
-  return <Achievements page ctftimePanel={<CTFtimePanel result={ctftime} />} />;
+export default function AchievementsPage() {
+  return (
+    <Achievements
+      page
+      ctftimePanel={
+        <Suspense fallback={<p className="mono-label p-6" role="status">Loading CTFtime standings...</p>}>
+          <TeamStandings />
+        </Suspense>
+      }
+    />
+  );
 }

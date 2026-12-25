@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
+import "./platform.css";
+import { viewer } from "@/lib/platform";
 import { BackToTop } from "@/components/layout/BackToTop";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
@@ -114,7 +116,7 @@ const organizationJsonLd = {
   ],
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en-IN" data-scroll-behavior="smooth">
       <head>
@@ -141,18 +143,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         />
       </head>
       <body>
-        <noscript>
-          <style>{`.reveal,.hero-anim{opacity:1!important;transform:none!important}`}</style>
-        </noscript>
         <a href="#main-content" className="skip-link">
           Skip to content
         </a>
+        <div aria-hidden="true" id="page-start" />
         <SmoothScroll />
-        <Navbar />
+        <Navbar signedIn={Boolean(await viewer())} />
         <main id="main-content">{children}</main>
         <Footer />
         <BackToTop />
-        <div className="site-grain" aria-hidden="true" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}

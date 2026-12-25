@@ -41,3 +41,6 @@ yarn-error.log*
 # python
 __pycache__/
 *.pyc
+
+# Local player accounts and weekly rooms
+/.local/

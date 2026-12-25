@@ -2,7 +2,7 @@
 
 Official website for **Bl0odM0on** (Cyber Moon), an Indian Capture The Flag team competing on [CTFtime](https://ctftime.org/team/436089).
 
-The site is a dark, editorial single-page home for the team plus dedicated pages for the battle record, member profiles, writeups and upcoming competitions. Its visual language comes from the supplied katana-and-blood-moon logo: near-black fields, bone white type, crimson accents and a few Japanese accents (血月, 武士, 影).
+Blood Moon is a local team platform with public player profiles, weekly CTF rooms, results and writeups.
 
 ## Stack
 
@@ -10,7 +10,8 @@ The site is a dark, editorial single-page home for the team plus dedicated pages
 | --- | --- |
 | Framework | Next.js 16 (App Router), React 19, TypeScript |
 | Styling | Tailwind CSS 4 with custom component classes in `app/globals.css` |
-| Motion | GSAP + ScrollTrigger for hero and scroll reveals, Motion for drawers, menus and accordions, canvas embers, Recharts for the rating chart |
+| Motion | Native scrolling and CSS transitions, CSS embers, Motion for the menu and accordion |
+| Storage | SQLite via Node.js for accounts, sessions, challenges and scores |
 | Content | MDX through `next-mdx-remote`, `remark-gfm`, `rehype-slug`, `rehype-pretty-code` and a custom Shiki theme |
 | Smooth scroll | Lenis on fine pointers only (disabled for touch and reduced motion) |
 | Icons | `lucide-react` plus local brand SVGs in `components/ui/BrandIcons.tsx` |
@@ -18,7 +19,7 @@ The site is a dark, editorial single-page home for the team plus dedicated pages
 
 ## Requirements
 
-- Node.js 20.9 or newer (developed on Node 26)
+- Node.js 24 or later with built-in `node:sqlite` (tested locally on Node 26)
 - npm 10 or newer
 - Python 3.10+ **only** if you regenerate images with `npm run assets:build`
 
@@ -41,7 +42,7 @@ Open `http://localhost:3000`.
 | `npm run start` | Serve the production build |
 | `npm run typecheck` | TypeScript check |
 | `npm run lint` | ESLint |
-| `npm run assets:build` | Regenerate every image, icon, avatar and texture from the logo and source scripts |
+| `npm run assets:build` | Regenerate legacy brand artwork and icons |
 
 ## Environment variables
 
@@ -62,14 +63,28 @@ Every social link is **hidden everywhere** while its variable is empty or unset.
 
 | Route | Description |
 | --- | --- |
-| `/` | Full team narrative: hero, About, Arsenal, Members, Achievements, Writeups preview, Upcoming competition and footer |
+| `/` | Full team narrative: hero, Players, About, Arsenal, Achievements, Writeups preview, Upcoming competition and footer |
 | `/achievements` | Full battle record with search, year filter, sort, rating chart and the mobile scoreboard |
-| `/members/[username]` | Static profile page for each of the eight registered members (slug based, see `data/members.ts`) |
+| `/members/[username]` | Text-only public player profile |
+| `/signup`, `/login`, `/profile` | Register, sign in, edit public details and view joined or hosted rooms |
+| `/weekly` | Open, upcoming and completed rooms |
+| `/weekly/new` | Schedule or immediately open a room |
+| `/weekly/[id]` | Join, publish challenges, submit flags and view standings |
 | `/writeups` | The Archive, with search and category, competition, difficulty and sort filters. Shows a dedicated empty state while no writeups are published |
 | `/writeups/[slug]` | Article page with syntax highlighting, copy code buttons, table of contents, reading progress, related writeups and previous/next links |
 | `/api/ctftime` | Cached JSON endpoint wrapping the CTFtime team API |
 | `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest` | Generated metadata routes |
 | anything else | Branded 404 page (`app/not-found.tsx`) |
+
+## Player accounts and weekly rooms
+
+Run a single Node.js server with a writable, persistent SQLite file. The default is `.local/bloodmoon.sqlite` in the project. Git ignores this directory. Set `BLOODMOON_DB` to an absolute path outside any synced folder for private use. Back up this database separately from the source. Keep local environment variables and database files private.
+
+Sign up with a unique username and a password of 12 to 128 characters. Players can add or edit a public name and field from My profile. The username stays fixed. The original team handles and their aliases are reserved. To activate one, set the corresponding server-only `BM_INVITE_...` variable from `.env.example` in `.env.local` to a unique random value, restart the app, and give that value privately to the player. They enter it under **Already on the team roster?** at sign-up. The account then uses the existing team entry. Remove the code after enrollment.
+
+Any signed-in player can host a public room under Weekly CTF. Include a first challenge, point value and case-sensitive flag. Select a start time in India or leave it blank to start immediately. Each room lasts seven days. Create another room for the next week. Hosts can add challenges before closing and cannot score in their own rooms. Players can join in advance, see prompts when the room opens and earn each challenge's points once. Ties go to whoever reached the score first. The room refreshes about every 30 seconds while visible and idle.
+
+Passwords and flags use salted [scrypt](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#scrypt). An HTTP-only cookie identifies a server-side session that expires after seven days. This local version has no password recovery or account administration.
 
 ## Editing team data
 
@@ -78,16 +93,14 @@ All content lives in typed data files:
 | File | What it controls |
 | --- | --- |
 | `data/team.ts` | Name, tagline, About paragraph, CTFtime IDs, SEO defaults and snapshot date |
-| `data/members.ts` | The eight registered members: exact CTFtime username, slug, profile URL, avatar and optional fields |
+| `data/members.ts` | Reserved team usernames, slugs, CTFtime URLs, optional names and fields |
 | `data/competitions.ts` | The 2026 battle record (rank, event points, rating contribution, event URL) plus the "CTF Points vs CTFtime Rating Points" definitions |
 | `data/arsenal.ts` | The eight Arsenal rows, descriptions and related writeup links |
 | `data/events.ts` | Upcoming competitions. Only one is listed: BYPASS CTF 2026-27 Qualifiers, marked `planned` because participation is not confirmed |
 | `data/socials.ts` | Optional footer social links |
 | `data/writeups.ts` | Allowed categories, difficulties and shared metadata types |
 
-Member usernames are rendered exactly as supplied. Optional member fields (`specialization`, `bio`, `github`, `linkedin`, `website`, `joinedLabel`) default to `null` and each block is hidden in the profile drawer and profile page until a real value is supplied. The `archetype` value describes the original avatar artwork, not a team role or a claim of specialization.
-
-When a real social URL or bio is added, use only verified information.
+Team entries use their exact usernames. Only add a confirmed name or specialization. Registered players can manage their public details directly.
 
 ### Upcoming competition
 
@@ -156,16 +169,16 @@ This runs two generators in sequence through `scripts/build-assets.mjs`:
 
 The command finishes by checking that key outputs exist. The script can also be run with `PYTHON=/path/to/python npm run assets:build`.
 
-If you replace a portrait, update the file in `public/avatars/` and the matching `avatar` path in `data/members.ts`.
+Current artwork lives in `public/images/summit.webp`, `public/images/torii.webp`, `public/images/citadel.webp` and `public/logo/brush.webp`. Keep those files when rebuilding legacy artwork. Player profiles use text only.
 
 ## Design and implementation notes
 
 - **Palette:** black and near-black surfaces make up most of the page, white and grey carry the type, and crimson is reserved for small accents. This includes the code highlighting theme (`lib/shiki-theme.ts`) and the rating chart.
 - **Tailwind layers:** base styles live in `@layer base` and reusable classes (`.btn`, `.eyebrow`, `.mono-label`, `.field-control`, `.section-title`, etc.) live in `@layer components` in `app/globals.css`. This lets utility classes such as spacing, color or `hidden` override them where needed.
-- **Reduced motion:** GSAP animations, embers, smooth scrolling and CSS animations are disabled or simplified under `prefers-reduced-motion: reduce`.
-- **Smooth scrolling:** Lenis is enabled only for fine pointers with motion allowed. Touch devices use native scrolling.
-- **Accessibility:** skip link, landmark regions, visible focus styles, focus trap and Escape handling in the mobile menu and member drawer, scroll locking while overlays are open, labelled form controls, `aria-current` navigation states and alt text for artwork.
-- **Homepage and `/achievements` revalidate hourly** so date-driven content such as the upcoming event disappears after the event starts without a redeploy (CTFtime data refreshes independently through its own six hour cache).
+- **Reduced motion:** Section reveals, embers, smooth scrolling and CSS animations are disabled or simplified under `prefers-reduced-motion: reduce`.
+- **Smooth scrolling:** Section links account for the fixed header. Browsers handle wheel and touch input natively.
+- **Accessibility:** skip link, landmark regions, visible focus styles, focus trap and Escape handling in the mobile menu, scroll locking while overlays are open, labelled form controls, `aria-current` navigation states and alt text for artwork.
+- The homepage reads players on request. CTFtime uses a separate cache.
 
 ## Project structure
 
@@ -187,7 +200,7 @@ scripts/                Asset generators and SVG source art
 
 ## Deployment
 
-The site runs as a standard Next.js app with server rendering, so deploy it to Vercel or any Node.js host that supports Next.js 16. It is not a static export because `/api/ctftime`, ISR revalidation and image optimisation need a server runtime.
+Use HTTPS and a Node server with persistent disk. An ephemeral filesystem will lose accounts and results. For multiple server instances, migrate the database to shared storage before deployment.
 
 Checklist before going live:
 

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ArchiveEmptyState } from "@/components/writeups/ArchiveEmptyState";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { ArchiveExplorer } from "@/components/writeups/ArchiveExplorer";
@@ -21,6 +22,17 @@ export default async function WriteupsPage({ searchParams }: WriteupsPageProps) 
   const rawCategory = resolvedSearchParams.category;
   const initialCategory = Array.isArray(rawCategory) ? rawCategory[0] : rawCategory;
   const writeups = getAllWriteups().map(toWriteupMeta);
+
+  if (!writeups.length) {
+    return (
+      <section className="archive-banner archive-page">
+        <div className="container-shell">
+          <h1 className="origin">The archive</h1>
+          <ArchiveEmptyState />
+        </div>
+      </section>
+    );
+  }
 
   return (
     <div className="relative overflow-hidden pb-24 pt-[calc(var(--nav-height)+2.75rem)] sm:pb-32 sm:pt-[calc(var(--nav-height)+4.25rem)]">

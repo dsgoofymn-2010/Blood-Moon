@@ -118,7 +118,7 @@ export function Achievements({ ctftimePanel, page = false }: AchievementsProps) 
   const [sort, setSort] = useState<SortKey>("placement-asc");
 
   const years = useMemo(() => getCompetitionYears(competitions), []);
-  const topFinishes = useMemo(() => getTopFinishes(competitions).slice(0, 2), []);
+  const topFinishes = useMemo(() => getTopFinishes(competitions), []);
   const totalRatingPoints = useMemo(() => sumRatingPoints(competitions), []);
   const visible = useMemo(
     () => filterAndSort(competitions, query, year, sort),
@@ -167,75 +167,19 @@ export function Achievements({ ctftimePanel, page = false }: AchievementsProps) 
           </Reveal>
           <Reveal delay={0.08} className="lg:col-span-5 lg:pb-2">
             <p className="max-w-[28rem] text-[0.98rem] leading-[1.8] text-[#ababab] lg:ml-auto">
-              Eight competitions recorded on CTFtime for the 2026 season. Placements, CTF Points and
-              CTFtime Rating Points are listed exactly as recorded on the team profile.
+              We placed in the top 100 at {topFinishes.length} of our {competitions.length} competitions in {competitionMeta.recordYear}.
             </p>
           </Reveal>
         </div>
 
-        <div className="mt-12 grid gap-5 lg:mt-16 lg:grid-cols-12 lg:gap-6">
-          {topFinishes.map((event, index) => (
-            <Reveal
-              key={event.id}
-              delay={index * 0.08}
-              className={index === 0 ? "lg:col-span-7" : "lg:col-span-5 lg:mt-12"}
-            >
-              <article
-                className={cn(
-                  "record-highlight flex h-full flex-col p-6 sm:p-8",
-                  index === 0 ? "lg:p-10" : "lg:p-8",
-                )}
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <p className="mono-label text-[#e2b9b9]">
-                    {index === 0 ? "Best placement" : "Second-best placement"}
-                  </p>
-                  <span className="font-mono text-[0.6rem] uppercase tracking-[0.15em] text-[#949494]">
-                    Top 100 finish / 0{index + 1}
-                  </span>
-                </div>
-
-                <p className="record-rank mt-6">#{event.rank}</p>
-
-                <div className="mt-5 border-t border-[#4a1c1c] pt-5">
-                  <h3 className="font-sans text-[1.35rem] font-medium leading-tight tracking-[-0.025em] text-ink sm:text-[1.55rem]">
-                    {event.name}
-                  </h3>
-                  <div className="mt-5 flex flex-wrap items-end justify-between gap-5">
-                    <div>
-                      <p className="font-display text-[2.2rem] leading-none text-ink">
-                        {formatDecimal(event.ratingPoints)}
-                      </p>
-                      <p className="mono-label mt-2">CTFtime Rating Points</p>
-                    </div>
-                    <a
-                      href={event.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn btn--outline btn--sm"
-                    >
-                      Event page
-                      <ExternalLink size={13} strokeWidth={1.7} aria-hidden="true" />
-                      <span className="sr-only">for {event.name} (opens in a new tab)</span>
-                    </a>
-                  </div>
-                </div>
-              </article>
-            </Reveal>
-          ))}
-        </div>
-
         <Reveal delay={0.05}>
-          <div className="mt-16 border-y border-line py-7 sm:mt-20 sm:py-8">
+          <div className="mt-8 border-y border-line py-6 sm:mt-10">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p className="mono-label">Recorded scoreboard</p>
-                <h3 className="mt-2 font-display text-[2.5rem] leading-[0.9] tracking-[0.01em] text-ink sm:text-[3rem]">
-                  Every result, one table<span className="text-crimson">.</span>
-                </h3>
+                <h2 className="font-sans text-2xl font-semibold">Competition results</h2>
               </div>
               <p
-                className="font-mono text-[0.65rem] uppercase tracking-[0.14em] text-[#9a9a9a] sm:text-right"
+                className="font-mono text-xs uppercase tracking-[0.14em] text-[#9a9a9a] sm:text-right"
                 aria-live="polite"
                 aria-atomic="true"
               >
@@ -335,7 +279,7 @@ export function Achievements({ ctftimePanel, page = false }: AchievementsProps) 
                   type="button"
                   onClick={resetFilters}
                   disabled={!hasActiveFilters}
-                  className="inline-flex h-[2.9rem] items-center justify-center gap-2 border border-[#2c2c2c] px-3.5 font-mono text-[0.62rem] font-medium uppercase tracking-[0.12em] text-[#cfcfcf] transition-colors enabled:hover:border-crimson enabled:hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
+                  className="inline-flex h-[2.9rem] items-center justify-center gap-2 border border-[#2c2c2c] px-3.5 font-mono text-xs font-medium uppercase tracking-[0.12em] text-[#cfcfcf] transition-colors enabled:hover:border-crimson enabled:hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
                 >
                   <RotateCcw size={13} aria-hidden="true" />
                   Reset
@@ -384,7 +328,7 @@ export function Achievements({ ctftimePanel, page = false }: AchievementsProps) 
                       />
                       <span className="sr-only">on CTFtime (opens in a new tab)</span>
                     </a>
-                    <p className="mt-1.5 font-mono text-[0.55rem] uppercase tracking-[0.14em] text-[#747474]">
+                    <p className="mt-1.5 font-mono text-xs uppercase tracking-[0.14em] text-[#747474]">
                       CTFtime event / {event.year}
                     </p>
                   </td>
@@ -448,7 +392,7 @@ export function Achievements({ ctftimePanel, page = false }: AchievementsProps) 
                     />
                     <span className="sr-only">on CTFtime (opens in a new tab)</span>
                   </a>
-                  <p className="mt-1.5 font-mono text-[0.55rem] uppercase tracking-[0.14em] text-[#777]">
+                  <p className="mt-1.5 font-mono text-xs uppercase tracking-[0.14em] text-[#777]">
                     CTFtime event / {event.year}
                   </p>
                 </div>
@@ -528,7 +472,7 @@ export function Achievements({ ctftimePanel, page = false }: AchievementsProps) 
                     Where the {formatDecimal(totalRatingPoints)} comes from.
                   </h3>
                 </div>
-                <p className="font-mono text-[0.6rem] uppercase tracking-[0.14em] text-[#858585]">
+                <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#858585]">
                   CTFtime Rating Points / event
                 </p>
               </div>
@@ -537,7 +481,7 @@ export function Achievements({ ctftimePanel, page = false }: AchievementsProps) 
                 <RatingChart competitions={competitions} />
               </div>
 
-              <p className="mt-4 border-t border-line pt-4 font-mono text-[0.6rem] leading-relaxed uppercase tracking-[0.13em] text-[#7f7f7f]">
+              <p className="mt-4 border-t border-line pt-4 font-mono text-xs leading-relaxed uppercase tracking-[0.13em] text-[#7f7f7f]">
                 Bars show each event&rsquo;s contribution to the listed total. Placements and CTF
                 Points stay in the scoreboard above.
               </p>
@@ -549,7 +493,7 @@ export function Achievements({ ctftimePanel, page = false }: AchievementsProps) 
           </Reveal>
         </div>
 
-        <div className="mt-10 flex flex-col gap-2 border-t border-line pt-5 font-mono text-[0.6rem] uppercase tracking-[0.13em] text-[#747474] sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 flex flex-col gap-2 border-t border-line pt-5 font-mono text-xs uppercase tracking-[0.13em] text-[#747474] sm:flex-row sm:items-center sm:justify-between">
           <p>Source: {competitionMeta.source}</p>
           <p className="flex items-center gap-2">
             Snapshot updated {formatLongDate(competitionMeta.updated)}

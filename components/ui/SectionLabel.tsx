@@ -9,15 +9,9 @@ interface SectionLabelProps {
 
 export function SectionLabel({ index, label, aside, className }: SectionLabelProps) {
   return (
-    <div className={cn("flex items-center justify-between gap-6", className)}>
-      <span className="eyebrow">
-        <span className="text-crimson">{index}</span>
-        <span aria-hidden="true" className="text-line">
-          /
-        </span>
-        <span>{label}</span>
-      </span>
-      {aside ? <span className="mono-label hidden sm:inline">{aside}</span> : null}
+    <div className={cn("chapter", className)}>
+      <span><b>{index}</b> {label}</span>
+      {aside && <span className="hidden sm:inline">{aside}</span>}
     </div>
   );
 }

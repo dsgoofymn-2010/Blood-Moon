@@ -3,11 +3,10 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, ExternalLink, Menu, X } from "lucide-react";
+import { AnimatePresence, motion, MotionConfig } from "motion/react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import { Logo } from "@/components/layout/Logo";
 import { SmartLink } from "@/components/ui/SmartLink";
-import { team } from "@/data/team";
 import { lockPageScroll, scrollToHash } from "@/lib/scroll";
 
 interface NavItem {
@@ -18,20 +17,19 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { key: "home", label: "Home", href: "/", index: "01" },
-  { key: "about", label: "About", href: "/#about", index: "02" },
-  { key: "arsenal", label: "Arsenal", href: "/#arsenal", index: "03" },
-  { key: "members", label: "Members", href: "/#members", index: "04" },
-  { key: "achievements", label: "Achievements", href: "/achievements", index: "05" },
-  { key: "writeups", label: "Writeups", href: "/writeups", index: "06" },
+  { key: "home", label: "Home", href: "/#home", index: "01" },
+  { key: "weekly", label: "Weekly CTF", href: "/weekly", index: "02" },
+  { key: "members", label: "Players", href: "/#members", index: "03" },
+  { key: "achievements", label: "Results", href: "/achievements", index: "04" },
+  { key: "writeups", label: "Writeups", href: "/writeups", index: "05" },
 ];
 
-const HOME_SECTIONS = ["home", "about", "arsenal", "members", "achievements"];
+const HOME_SECTIONS = ["home", "members", "about", "arsenal", "achievements", "archive"];
 
 const listVariants = {
   hidden: {},
   show: {
-    transition: { staggerChildren: 0.055, delayChildren: 0.12 },
+    transition: { staggerChildren: 0.032, delayChildren: 0.035 },
   },
 };
 
@@ -40,11 +38,11 @@ const itemVariants = {
   show: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.55, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] },
+    transition: { duration: 0.34, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] },
   },
 };
 
-export function Navbar() {
+export function Navbar({ signedIn }: { signedIn: boolean }) {
   const pathname = usePathname();
   const isHome = pathname === "/";
   const [scrolled, setScrolled] = useState(false);
@@ -60,20 +58,13 @@ export function Navbar() {
   }
 
   useEffect(() => {
-    let frame = 0;
-    const onScroll = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(() => {
-        setScrolled(window.scrollY > 24);
-        frame = 0;
-      });
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (frame) window.cancelAnimationFrame(frame);
-    };
+    const top = document.getElementById("page-start");
+    if (!top) return;
+    const observer = new IntersectionObserver(([entry]) => setScrolled(!entry.isIntersecting), {
+      rootMargin: "24px 0px 0px",
+    });
+    observer.observe(top);
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -87,7 +78,7 @@ export function Navbar() {
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
+            setActiveSection(entry.target.id === "archive" ? "writeups" : entry.target.id);
           }
         }
       },
@@ -154,7 +145,7 @@ export function Navbar() {
     };
   }, [menuOpen]);
 
-  const routeKey = pathname.startsWith("/achievements")
+  const routeKey = pathname.startsWith("/weekly") ? "weekly" : pathname.startsWith("/achievements")
     ? "achievements"
     : pathname.startsWith("/writeups")
       ? "writeups"
@@ -162,6 +153,14 @@ export function Navbar() {
         ? "members"
         : "";
   const activeKey = isHome ? activeSection : routeKey;
+  const accountLinks = signedIn ? (
+    <SmartLink className="btn btn--outline" href="/profile" onClick={() => setMenuOpen(false)}>My profile</SmartLink>
+  ) : (
+    <>
+      <SmartLink className="nav-link" href="/login" onClick={() => setMenuOpen(false)}>Log in</SmartLink>
+      <SmartLink className="btn btn--primary" href="/signup" onClick={() => setMenuOpen(false)}>Sign up</SmartLink>
+    </>
+  );
   const solid = scrolled || !isHome || menuOpen;
 
   function handleMobileNav(event: MouseEvent<HTMLAnchorElement>, href: string) {
@@ -170,22 +169,22 @@ export function Navbar() {
     if (isSamePageHash) {
       event.preventDefault();
       setMenuOpen(false);
-      window.setTimeout(() => scrollToHash(href), 140);
+      window.requestAnimationFrame(() => scrollToHash(href));
       return;
     }
     setMenuOpen(false);
   }
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <header
         className="nav-shell fixed inset-x-0 top-0 z-50 border-b border-transparent"
         data-scrolled={solid}
       >
         <div className="container-shell flex h-[var(--nav-height)] items-center justify-between gap-4">
-          <Logo priority />
+          <Logo />
 
-          <nav aria-label="Primary" className="hidden items-center gap-6 lg:flex xl:gap-8">
+          <nav aria-label="Primary" className="hidden items-center gap-5 lg:flex xl:gap-9">
             {NAV_ITEMS.map((item) => {
               const isActive = item.key === activeKey;
               return (
@@ -203,30 +202,7 @@ export function Navbar() {
           </nav>
 
           <div className="flex items-center gap-2">
-            <div className="hidden lg:block">
-              <a
-                href={team.ctftime.profileUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn--outline btn--sm border-[#3d2222] text-ink"
-              >
-                CTFtime
-                <ExternalLink size={13} strokeWidth={1.7} aria-hidden="true" />
-                <span className="sr-only">(opens in a new tab)</span>
-              </a>
-            </div>
-            <Link
-              href="/#members"
-              className="hidden font-mono text-[0.65rem] uppercase tracking-[0.16em] text-smoke transition-colors hover:text-ink xl:inline"
-              onClick={(event) => {
-                if (isHome) {
-                  event.preventDefault();
-                  scrollToHash("/#members");
-                }
-              }}
-            >
-              {team.ctftime.teamId}
-            </Link>
+            <div className="account-links hidden lg:flex">{accountLinks}</div>
             <button
               ref={menuButtonRef}
               type="button"
@@ -254,10 +230,10 @@ export function Navbar() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.24, ease: "easeOut" }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
           >
             <div className="container-shell flex h-[var(--nav-height)] shrink-0 items-center justify-between border-b border-line">
-              <Logo compact />
+              <Logo compact onNavigate={() => setMenuOpen(false)} />
               <button
                 type="button"
                 className="flex h-11 w-11 items-center justify-center border border-[#3a1d1d] text-ink transition-colors hover:border-crimson hover:text-crimson"
@@ -303,31 +279,14 @@ export function Navbar() {
                 className="mt-10 space-y-5"
                 initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.42, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ delay: 0.14, duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
               >
-                <p className="max-w-sm font-sans text-lg leading-snug text-[#d0d0d0]">
-                  &ldquo;{team.tagline}&rdquo;
-                </p>
-                <div className="flex flex-wrap items-center gap-3">
-                  <a
-                    href={team.ctftime.profileUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn--primary"
-                  >
-                    CTFtime / {team.ctftime.teamId}
-                    <ExternalLink size={15} strokeWidth={1.7} aria-hidden="true" />
-                    <span className="sr-only">(opens in a new tab)</span>
-                  </a>
-                  <span className="font-jp text-sm tracking-[0.3em] text-blood-dark" lang="ja">
-                    血月
-                  </span>
-                </div>
+                <div className="account-links flex">{accountLinks}</div>
               </motion.div>
             </div>
           </motion.div>
         ) : null}
       </AnimatePresence>
-    </>
+    </MotionConfig>
   );
 }

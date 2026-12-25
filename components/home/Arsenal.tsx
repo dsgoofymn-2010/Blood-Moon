@@ -2,16 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, Minus, Plus } from "lucide-react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArsenalVisual } from "@/components/home/ArsenalVisual";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { arsenalDomains } from "@/data/arsenal";
-
-gsap.registerPlugin(ScrollTrigger);
 
 export interface RelatedWriteup {
   slug: string;
@@ -25,6 +21,7 @@ interface ArsenalProps {
 }
 
 export function Arsenal({ writeups = [] }: ArsenalProps) {
+  const reduced = useReducedMotion();
   const [activeId, setActiveId] = useState(arsenalDomains[0].id);
   const [openId, setOpenId] = useState<string | null>(arsenalDomains[0].id);
   const active = arsenalDomains.find((domain) => domain.id === activeId) ?? arsenalDomains[0];
@@ -35,57 +32,23 @@ export function Arsenal({ writeups = [] }: ArsenalProps) {
   }
 
   return (
-    <section id="arsenal" className="section-pad relative overflow-hidden border-y border-line bg-panel">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-40 top-10 h-[30rem] w-[30rem] rounded-full bg-blood/[0.07] blur-[130px]"
-      />
+    <section id="arsenal" className="section-pad relative overflow-clip border-y border-line bg-panel">
       <div className="container-shell relative">
         <Reveal>
-          <SectionLabel index="02" label="Arsenal" aside="Eight domains / One practice" />
+          <SectionLabel index="03" label="Arsenal" />
+          <div className="section-heading">
+            <h2 className="section-title">Our disciplines</h2>
+            <p>Explore the categories of challenges we tackle in competition.</p>
+          </div>
         </Reveal>
 
-        <div className="mt-9 grid gap-7 lg:grid-cols-12 lg:items-end lg:gap-8">
-          <Reveal className="lg:col-span-7">
-            <h2 className="section-title">
-              Our Arsenal<span className="text-crimson">.</span>
-            </h2>
-          </Reveal>
-          <Reveal delay={0.08} className="lg:col-span-5 lg:pb-2">
-            <p className="max-w-[27rem] text-[0.98rem] leading-[1.8] text-[#ababab] lg:ml-auto">
-              Eight domains we explore through Capture The Flag challenges and study. This is a
-              working map of what we practise, not a list of certifications or services.
-            </p>
-          </Reveal>
-        </div>
-
-        <div className="mt-12 grid gap-10 lg:mt-16 lg:grid-cols-12 lg:gap-9 xl:gap-14">
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-9 xl:gap-14">
           <div className="hidden lg:col-span-5 lg:block">
             <div className="sticky top-[calc(var(--nav-height)+2.25rem)]">
               <Reveal>
-                <div className="relative overflow-hidden border border-[#2c1515] bg-[#060303]">
+                <div className="relative overflow-hidden bg-[#060303]">
                   <ArsenalVisual domainId={active.id} index={active.index} variant="desktop" />
-                  <div className="flex items-center justify-between gap-4 border-t border-[#2c1515] bg-black/70 px-5 py-4">
-                    <div>
-                      <p className="font-mono text-[0.6rem] uppercase tracking-[0.18em] text-[#a17070]">
-                        Domain {active.index} / 08
-                      </p>
-                      <p className="mt-1 font-sans text-lg font-medium tracking-[-0.015em] text-ink">
-                        {active.title}
-                      </p>
-                    </div>
-                    <span
-                      lang="ja"
-                      aria-hidden="true"
-                      className="font-jp text-xl tracking-[0.2em] text-blood-dark"
-                    >
-                      影
-                    </span>
-                  </div>
                 </div>
-                <p className="mt-4 font-mono text-[0.6rem] uppercase tracking-[0.15em] text-[#777]">
-                  Hover or focus a domain to change the study
-                </p>
               </Reveal>
             </div>
           </div>
@@ -111,10 +74,10 @@ export function Arsenal({ writeups = [] }: ArsenalProps) {
                         aria-expanded={isOpen}
                         aria-controls={panelId}
                         onClick={() => toggle(domain.id)}
-                        onMouseEnter={() => setActiveId(domain.id)}
-                        onFocus={() => setActiveId(domain.id)}
+                        onMouseEnter={() => { if (!openId) setActiveId(domain.id); }}
+                        onFocus={() => { if (!openId) setActiveId(domain.id); }}
                       >
-                        <span className="w-6 font-mono text-[0.66rem] font-medium tracking-[0.12em] text-crimson">
+                        <span className="w-6 font-mono text-xs font-medium tracking-[0.12em] text-crimson">
                           {domain.index}
                         </span>
                         <span className="arsenal-title">{domain.title}</span>
@@ -144,12 +107,11 @@ export function Arsenal({ writeups = [] }: ArsenalProps) {
                           initial={{ height: 0, opacity: 0 }}
                           animate={{ height: "auto", opacity: 1 }}
                           exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
-                          onAnimationComplete={() => ScrollTrigger.refresh()}
+                          transition={{ duration: reduced ? 0 : 0.28, ease: [0.16, 1, 0.3, 1] }}
                           className="overflow-hidden"
                         >
-                          <div className="px-4 pb-8 pl-[3.25rem] pr-2 sm:pl-[3.9rem] sm:pr-8">
-                            <div className="mb-6 overflow-hidden border border-[#2c1515] bg-[#060303] lg:hidden">
+                          <div className="px-5 pb-7 sm:pl-[3.9rem] sm:pr-8">
+                            <div className="mb-6 overflow-hidden bg-[#060303] lg:hidden">
                               <ArsenalVisual
                                 domainId={domain.id}
                                 index={domain.index}

@@ -1,23 +1,21 @@
 import type { Metadata } from "next";
 import { About } from "@/components/home/About";
-import { Achievements } from "@/components/home/Achievements";
+import { BattlePreview } from "@/components/home/BattlePreview";
 import { Arsenal } from "@/components/home/Arsenal";
-import { CTFtimePanel } from "@/components/home/CTFtimePanel";
 import { Hero } from "@/components/home/Hero";
 import { Members } from "@/components/home/Members";
 import { UpcomingEvent } from "@/components/home/UpcomingEvent";
 import { ArchivePreview } from "@/components/writeups/ArchivePreview";
-import { getCTFtimeTeam } from "@/lib/ctftime";
 import { getAllWriteups, toWriteupMeta } from "@/lib/writeups";
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-export default async function HomePage() {
-  const [ctftime, writeups] = await Promise.all([getCTFtimeTeam(), Promise.resolve(getAllWriteups())]);
+export default function HomePage() {
+  const writeups = getAllWriteups();
   const writeupMetas = writeups.map(toWriteupMeta);
   const arsenalWriteups = writeups.map((writeup) => ({
     slug: writeup.slug,
@@ -29,10 +27,10 @@ export default async function HomePage() {
   return (
     <>
       <Hero />
+      <Members />
       <About />
       <Arsenal writeups={arsenalWriteups} />
-      <Members />
-      <Achievements ctftimePanel={<CTFtimePanel result={ctftime} />} />
+      <BattlePreview />
       <ArchivePreview writeups={writeupMetas} />
       <UpcomingEvent />
     </>

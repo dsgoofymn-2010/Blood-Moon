@@ -13,6 +13,17 @@ interface ArchivePreviewProps {
 export function ArchivePreview({ writeups }: ArchivePreviewProps) {
   const latest = writeups.slice(0, 3);
 
+  if (latest.length === 0) {
+    return (
+      <section id="archive" className="archive-banner">
+        <Reveal className="container-shell">
+          <SectionLabel index="05" label="The archive" />
+          <ArchiveEmptyState variant="compact" />
+        </Reveal>
+      </section>
+    );
+  }
+
   return (
     <section
       id="archive"
@@ -39,56 +50,53 @@ export function ArchivePreview({ writeups }: ArchivePreviewProps) {
         </div>
 
         <Reveal delay={0.05} className="mt-10 sm:mt-14">
-          {latest.length > 0 ? (
-            <div>
-              {latest.map((writeup, index) => (
-                <Link
-                  key={writeup.slug}
-                  href={`/writeups/${writeup.slug}`}
-                  className="archive-row group px-1 md:grid-cols-[8.5rem_minmax(0,1fr)_auto] md:items-start md:gap-8 md:px-4"
-                >
-                  <div className="flex items-center gap-3 md:flex-col md:items-start md:gap-1.5">
-                    <span className="font-mono text-[0.62rem] font-medium uppercase tracking-[0.16em] text-crimson">
-                      Entry {String(index + 1).padStart(2, "0")}
+          <div>
+            {latest.map((writeup, index) => (
+              <Link
+                key={writeup.slug}
+                href={`/writeups/${writeup.slug}`}
+                className="archive-row group px-1 md:grid-cols-[8.5rem_minmax(0,1fr)_auto] md:items-start md:gap-8 md:px-4"
+              >
+                <div className="flex items-center gap-3 md:flex-col md:items-start md:gap-1.5">
+                  <span className="font-mono text-[0.62rem] font-medium uppercase tracking-[0.16em] text-crimson">
+                    Entry {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="font-mono text-[0.65rem] text-[#8f8f8f]">
+                    {formatLongDate(writeup.date)}
+                  </span>
+                </div>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[0.6rem] font-medium uppercase tracking-[0.14em] text-[#a8a8a8]">
+                    <span className="text-[#e2b9b9]">{writeup.category}</span>
+                    <span aria-hidden="true" className="text-[#555]">
+                      /
                     </span>
-                    <span className="font-mono text-[0.65rem] text-[#8f8f8f]">
-                      {formatLongDate(writeup.date)}
-                    </span>
+                    <span>{writeup.competition}</span>
                   </div>
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[0.6rem] font-medium uppercase tracking-[0.14em] text-[#a8a8a8]">
-                      <span className="text-[#e2b9b9]">{writeup.category}</span>
-                      <span aria-hidden="true" className="text-[#555]">
-                        /
-                      </span>
-                      <span>{writeup.competition}</span>
-                    </div>
-                    <h3 className="archive-row__title mt-2 font-sans text-[1.35rem] font-medium leading-snug tracking-[-0.025em] text-ink sm:text-[1.55rem]">
-                      {writeup.title}
-                    </h3>
-                    <p className="mt-2 max-w-[46rem] text-[0.93rem] leading-[1.78] text-[#a1a1a1]">
-                      {writeup.description}
-                    </p>
-                  </div>
-                  <div className="hidden h-11 w-11 items-center justify-center border border-[#352020] text-[#c4c4c4] transition-colors group-hover:border-crimson group-hover:bg-blood group-hover:text-white md:flex md:self-center">
-                    <ArrowUpRight size={18} strokeWidth={1.6} aria-hidden="true" />
-                  </div>
-                </Link>
-              ))}
+                  <h3 className="archive-row__title mt-2 font-sans text-[1.35rem] font-medium leading-snug tracking-[-0.025em] text-ink sm:text-[1.55rem]">
+                    {writeup.title}
+                  </h3>
+                  <p className="mt-2 max-w-[46rem] text-[0.93rem] leading-[1.78] text-[#a1a1a1]">
+                    {writeup.description}
+                  </p>
+                </div>
+                <div className="hidden h-11 w-11 items-center justify-center border border-[#352020] text-[#c4c4c4] transition-colors group-hover:border-crimson group-hover:bg-blood group-hover:text-white md:flex md:self-center">
+                  <ArrowUpRight size={18} strokeWidth={1.6} aria-hidden="true" />
+                </div>
+              </Link>
+            ))}
 
-              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-                <Link href="/writeups" className="btn btn--outline">
-                  Browse all writeups
-                  <ArrowUpRight size={16} strokeWidth={1.7} aria-hidden="true" />
-                </Link>
-                <p className="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-[#7f7f7f]">
-                  {writeups.length} published {writeups.length === 1 ? "entry" : "entries"}
-                </p>
-              </div>
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <Link href="/writeups" className="btn btn--outline">
+                Browse all writeups
+                <ArrowUpRight size={16} strokeWidth={1.7} aria-hidden="true" />
+              </Link>
+              <p className="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-[#7f7f7f]">
+                {writeups.length} published {writeups.length === 1 ? "entry" : "entries"}
+              </p>
             </div>
-          ) : (
-            <ArchiveEmptyState variant="compact" />
-          )}
+          </div>
+
         </Reveal>
       </div>
     </section>
