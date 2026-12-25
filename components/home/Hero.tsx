@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ArrowDown, ArrowRight, Users } from "lucide-react";
+import { ArrowDown, Users } from "lucide-react";
 import { HeroEmbers } from "@/components/home/HeroEmbers";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { team } from "@/data/team";
@@ -35,10 +35,7 @@ export function Hero() {
           </h1>
           <p className="motto">{team.tagline}</p>
           <div className="hero-actions">
-            <SmartLink href="/weekly" className="btn btn--primary">
-              Weekly CTF <ArrowRight size={18} aria-hidden />
-            </SmartLink>
-            <SmartLink href="/#members" className="btn btn--outline">
+            <SmartLink href="/#members" className="btn btn--primary">
               <Users size={17} aria-hidden /> Players
             </SmartLink>
           </div>

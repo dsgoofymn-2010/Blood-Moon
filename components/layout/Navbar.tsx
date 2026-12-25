@@ -18,10 +18,9 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { key: "home", label: "Home", href: "/#home", index: "01" },
-  { key: "weekly", label: "Weekly CTF", href: "/weekly", index: "02" },
-  { key: "members", label: "Players", href: "/#members", index: "03" },
-  { key: "achievements", label: "Results", href: "/achievements", index: "04" },
-  { key: "writeups", label: "Writeups", href: "/writeups", index: "05" },
+  { key: "members", label: "Players", href: "/#members", index: "02" },
+  { key: "achievements", label: "Results", href: "/achievements", index: "03" },
+  { key: "writeups", label: "Writeups", href: "/writeups", index: "04" },
 ];
 
 const HOME_SECTIONS = ["home", "members", "about", "arsenal", "achievements", "archive"];
@@ -42,7 +41,7 @@ const itemVariants = {
   },
 };
 
-export function Navbar({ signedIn }: { signedIn: boolean }) {
+export function Navbar() {
   const pathname = usePathname();
   const isHome = pathname === "/";
   const [scrolled, setScrolled] = useState(false);
@@ -145,7 +144,7 @@ export function Navbar({ signedIn }: { signedIn: boolean }) {
     };
   }, [menuOpen]);
 
-  const routeKey = pathname.startsWith("/weekly") ? "weekly" : pathname.startsWith("/achievements")
+  const routeKey = pathname.startsWith("/achievements")
     ? "achievements"
     : pathname.startsWith("/writeups")
       ? "writeups"
@@ -153,14 +152,6 @@ export function Navbar({ signedIn }: { signedIn: boolean }) {
         ? "members"
         : "";
   const activeKey = isHome ? activeSection : routeKey;
-  const accountLinks = signedIn ? (
-    <SmartLink className="btn btn--outline" href="/profile" onClick={() => setMenuOpen(false)}>My profile</SmartLink>
-  ) : (
-    <>
-      <SmartLink className="nav-link" href="/login" onClick={() => setMenuOpen(false)}>Log in</SmartLink>
-      <SmartLink className="btn btn--primary" href="/signup" onClick={() => setMenuOpen(false)}>Sign up</SmartLink>
-    </>
-  );
   const solid = scrolled || !isHome || menuOpen;
 
   function handleMobileNav(event: MouseEvent<HTMLAnchorElement>, href: string) {
@@ -202,7 +193,6 @@ export function Navbar({ signedIn }: { signedIn: boolean }) {
           </nav>
 
           <div className="flex items-center gap-2">
-            <div className="account-links hidden lg:flex">{accountLinks}</div>
             <button
               ref={menuButtonRef}
               type="button"
@@ -244,7 +234,7 @@ export function Navbar({ signedIn }: { signedIn: boolean }) {
               </button>
             </div>
 
-            <div className="container-shell flex flex-1 flex-col justify-between py-8 sm:py-10">
+            <div className="container-shell flex flex-1 flex-col py-8 sm:py-10">
               <motion.nav
                 aria-label="Mobile primary"
                 variants={listVariants}
@@ -274,15 +264,6 @@ export function Navbar({ signedIn }: { signedIn: boolean }) {
                   })}
                 </ul>
               </motion.nav>
-
-              <motion.div
-                className="mt-10 space-y-5"
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.14, duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-              >
-                <div className="account-links flex">{accountLinks}</div>
-              </motion.div>
             </div>
           </motion.div>
         ) : null}

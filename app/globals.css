@@ -342,7 +342,7 @@ button:disabled {
 @keyframes pending { from { transform: scaleX(0); } to { transform: scaleX(.96); } }
 .brand, .player-list a { position: relative; }
 @media (prefers-reduced-motion: no-preference) {
-  .platform, .archive-page { animation: page-in .28s ease-out; }
+  .member-page, .archive-page { animation: page-in .28s ease-out; }
   .hero-embers i {
     position: absolute;
     left: 67%;
@@ -599,8 +599,15 @@ button:disabled {
   letter-spacing: .035em;
   color: #fff;
 }
-.brand svg { width: 2.8rem; transition: transform .45s var(--ease-out-expo); }
-.brand:hover svg { transform: rotate(-12deg); }
+.brand-mark {
+  width: 2.8rem;
+  height: 2.8rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  object-fit: cover;
+  transition: transform .45s var(--ease-out-expo);
+}
+.brand:hover .brand-mark { transform: scale(1.08); }
 .brand-seal {
   color: #f34237;
   font: 500 .66rem/1 var(--font-jp);
@@ -718,7 +725,7 @@ button:disabled {
   .hero-actions .btn { min-height: 3rem; font-size: .875rem; gap: .55rem; padding-inline: 1rem; }
   .hero-bottom { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
   .brand { font-size: 1.55rem; }
-  .brand svg { width: 2.35rem; }
+  .brand-mark { width: 2.35rem; height: 2.35rem; }
 }
 @media (max-width: 760px) and (orientation: landscape) {
   .hero-inner { min-height: max(26rem, 100svh); padding-top: var(--nav-height); }
@@ -925,7 +932,70 @@ button:disabled {
 /* ------------------------------------------------------------------ */
 /* Members                                                             */
 /* ------------------------------------------------------------------ */
+.player-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 7%;
+}
+.player-list a {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  padding: 1.5rem .15rem;
+  min-height: 6.3rem;
+  border-top: 1px solid #2c2c2c;
+  transition: color .2s;
+}
+.player-list strong {
+  display: block;
+  font: 500 clamp(1.2rem, 2vw, 1.8rem)/1.2 var(--font-sans);
+  letter-spacing: -.03em;
+}
+.player-list span { overflow-wrap: anywhere; }
+.player-list span:first-child { flex: 1; }
+.player-list small,
+.player-field { color: #b5b5b5; font-size: .95rem; }
+.player-field { max-width: 37%; text-align: right; }
+.player-list svg { color: #bdbdbd; flex-shrink: 0; transition: transform .25s; }
+.player-list a:hover,
+.player-list a:hover svg { color: #ff5248; }
+.player-list a:hover svg { transform: translate(2px, -2px); }
 
+.member-page {
+  min-height: 76svh;
+  padding-block: calc(var(--nav-height) + clamp(2.5rem, 5vw, 5rem)) clamp(4.5rem, 7vw, 7rem);
+  max-width: 89rem;
+  overflow-wrap: anywhere;
+}
+.member-page h1 {
+  font-family: var(--font-sans);
+  line-height: 1.16;
+  letter-spacing: -.05em;
+  font-weight: 600;
+  font-size: clamp(2.05rem, 4vw, 3.75rem);
+}
+.member-page .sub { color: #b9b9b9; margin-top: .8rem; line-height: 1.6; }
+.member-page .btn { min-height: 2.8rem; padding: .7rem 1.25rem; border-radius: 6px; }
+.player-profile { padding-top: 4rem; }
+.player-profile h1 { margin-top: 1.5rem; }
+.player-focus { font-size: 1.25rem; margin-block: 1rem; }
+.profile-links {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 1.4rem;
+  margin-top: 2rem;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 900px) {
+  .player-list { column-gap: 4%; }
+  .player-list a { gap: .7rem; }
+}
+@media (max-width: 700px) {
+  .player-list { grid-template-columns: 1fr; }
+  .player-list a { min-height: 4.8rem; padding-block: 1rem; }
+}
 
 /* ------------------------------------------------------------------ */
 /* Achievements                                                        */

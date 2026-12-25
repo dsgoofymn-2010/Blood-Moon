@@ -30,7 +30,7 @@ function WebVisual() {
         <circle cx="70" cy="70" r="2.6" fill="#7a5a5a" />
         <circle cx="80" cy="70" r="2.6" fill="#7a5a5a" />
         <text x="60" y="106" fill="#f5f5f5" fillOpacity="0.86" fontFamily={MONO} fontSize="10" letterSpacing="0.08em">
-          GET /account
+          GET /search
         </text>
         <text x="60" y="126" fill="#ff5a5a" fontFamily={MONO} fontSize="10" letterSpacing="0.08em">
           200 OK

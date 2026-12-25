@@ -4,7 +4,7 @@ import { BattlePreview } from "@/components/home/BattlePreview";
 import { Arsenal } from "@/components/home/Arsenal";
 import { Hero } from "@/components/home/Hero";
 import { Members } from "@/components/home/Members";
-import { UpcomingEvent } from "@/components/home/UpcomingEvent";
+import { PlannedEvents } from "@/components/home/PlannedEvents";
 import { ArchivePreview } from "@/components/writeups/ArchivePreview";
 import { getAllWriteups, toWriteupMeta } from "@/lib/writeups";
 
@@ -32,7 +32,7 @@ export default function HomePage() {
       <Arsenal writeups={arsenalWriteups} />
       <BattlePreview />
       <ArchivePreview writeups={writeupMetas} />
-      <UpcomingEvent />
+      <PlannedEvents />
     </>
   );
 }

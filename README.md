@@ -2,7 +2,7 @@
 
 Official website for **Bl0odM0on** (Cyber Moon), an Indian Capture The Flag team competing on [CTFtime](https://ctftime.org/team/436089).
 
-Blood Moon is a local team platform with public player profiles, weekly CTF rooms, results and writeups.
+Blood Moon is the official team website with the player roster, competition results, writeups and upcoming competitions.
 
 ## Stack
 
@@ -11,7 +11,6 @@ Blood Moon is a local team platform with public player profiles, weekly CTF room
 | Framework | Next.js 16 (App Router), React 19, TypeScript |
 | Styling | Tailwind CSS 4 with custom component classes in `app/globals.css` |
 | Motion | Native scrolling and CSS transitions, CSS embers, Motion for the menu and accordion |
-| Storage | SQLite via Node.js for accounts, sessions, challenges and scores |
 | Content | MDX through `next-mdx-remote`, `remark-gfm`, `rehype-slug`, `rehype-pretty-code` and a custom Shiki theme |
 | Smooth scroll | Lenis on fine pointers only (disabled for touch and reduced motion) |
 | Icons | `lucide-react` plus local brand SVGs in `components/ui/BrandIcons.tsx` |
@@ -19,7 +18,7 @@ Blood Moon is a local team platform with public player profiles, weekly CTF room
 
 ## Requirements
 
-- Node.js 24 or later with built-in `node:sqlite` (tested locally on Node 26)
+- Node.js 24 or later (tested locally on Node 26)
 - npm 10 or newer
 - Python 3.10+ **only** if you regenerate images with `npm run assets:build`
 
@@ -63,28 +62,14 @@ Every social link is **hidden everywhere** while its variable is empty or unset.
 
 | Route | Description |
 | --- | --- |
-| `/` | Full team narrative: hero, Players, About, Arsenal, Achievements, Writeups preview, Upcoming competition and footer |
+| `/` | Full team narrative: hero, Players, About, Arsenal, Achievements, Writeups preview, planned competitions and footer |
 | `/achievements` | Full battle record with search, year filter, sort, rating chart and the mobile scoreboard |
-| `/members/[username]` | Text-only public player profile |
-| `/signup`, `/login`, `/profile` | Register, sign in, edit public details and view joined or hosted rooms |
-| `/weekly` | Open, upcoming and completed rooms |
-| `/weekly/new` | Schedule or immediately open a room |
-| `/weekly/[id]` | Join, publish challenges, submit flags and view standings |
+| `/members/[username]` | Text-only public team member profile |
 | `/writeups` | The Archive, with search and category, competition, difficulty and sort filters. Shows a dedicated empty state while no writeups are published |
 | `/writeups/[slug]` | Article page with syntax highlighting, copy code buttons, table of contents, reading progress, related writeups and previous/next links |
-| `/api/ctftime` | Cached JSON endpoint wrapping the CTFtime team API |
+| `/api/ctftime` | Cached JSON endpoint wrapping the CTFtime team API and the planned competitions from the team profile |
 | `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest` | Generated metadata routes |
 | anything else | Branded 404 page (`app/not-found.tsx`) |
-
-## Player accounts and weekly rooms
-
-Run a single Node.js server with a writable, persistent SQLite file. The default is `.local/bloodmoon.sqlite` in the project. Git ignores this directory. Set `BLOODMOON_DB` to an absolute path outside any synced folder for private use. Back up this database separately from the source. Keep local environment variables and database files private.
-
-Sign up with a unique username and a password of 12 to 128 characters. Players can add or edit a public name and field from My profile. The username stays fixed. The original team handles and their aliases are reserved. To activate one, set the corresponding server-only `BM_INVITE_...` variable from `.env.example` in `.env.local` to a unique random value, restart the app, and give that value privately to the player. They enter it under **Already on the team roster?** at sign-up. The account then uses the existing team entry. Remove the code after enrollment.
-
-Any signed-in player can host a public room under Weekly CTF. Include a first challenge, point value and case-sensitive flag. Select a start time in India or leave it blank to start immediately. Each room lasts seven days. Create another room for the next week. Hosts can add challenges before closing and cannot score in their own rooms. Players can join in advance, see prompts when the room opens and earn each challenge's points once. Ties go to whoever reached the score first. The room refreshes about every 30 seconds while visible and idle.
-
-Passwords and flags use salted [scrypt](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#scrypt). An HTTP-only cookie identifies a server-side session that expires after seven days. This local version has no password recovery or account administration.
 
 ## Editing team data
 
@@ -93,18 +78,20 @@ All content lives in typed data files:
 | File | What it controls |
 | --- | --- |
 | `data/team.ts` | Name, tagline, About paragraph, CTFtime IDs, SEO defaults and snapshot date |
-| `data/members.ts` | Reserved team usernames, slugs, CTFtime URLs, optional names and fields |
+| `data/members.ts` | Team usernames, slugs, CTFtime URLs, optional names and fields |
 | `data/competitions.ts` | The 2026 battle record (rank, event points, rating contribution, event URL) plus the "CTF Points vs CTFtime Rating Points" definitions |
 | `data/arsenal.ts` | The eight Arsenal rows, descriptions and related writeup links |
-| `data/events.ts` | Upcoming competitions. Only one is listed: BYPASS CTF 2026-27 Qualifiers, marked `planned` because participation is not confirmed |
+| `data/events.ts` | Verified fallback snapshot of the competitions listed as planned on the CTFtime team profile |
 | `data/socials.ts` | Optional footer social links |
 | `data/writeups.ts` | Allowed categories, difficulties and shared metadata types |
 
-Team entries use their exact usernames. Only add a confirmed name or specialization. Registered players can manage their public details directly.
+Team entries use their exact usernames. Only add a confirmed name or specialization.
 
-### Upcoming competition
+### Planned competitions
 
-`data/events.ts` drives the homepage countdown and the footer "Next competition" link. An event is displayed only while its start time (`startsAt`, ISO 8601 with offset) is in the future. After it starts, the countdown section and the footer link disappear automatically. `status` is `"planned"` unless the team has confirmed participation; the copy never claims confirmation.
+The homepage section reads the **Plan to participate in CTF events** table directly from the public CTFtime team profile (`https://ctftime.org/team/436089`) through `lib/ctftime-profile.ts`. Every competition listed there is shown: the earliest start is featured with a live countdown and the rest follow as a list. Each entry shows its start time in IST and opens its CTFtime event page; dates parsed from the profile are UTC and are refined with the CTFtime event API when available. The section also links straight to the team profile. Events are filtered to future start times and sorted by start, so past entries drop out automatically.
+
+Entries are presented as planned because the profile lists intent to participate, not confirmed registration. If the profile is unreachable, returns an unexpected layout or returns malformed rows, the page falls back to the verified snapshot in `data/events.ts` and shows a notice. When updating the schedule, edit the snapshot in `data/events.ts` (event ID, exact name, start time with offset and CTFtime event URL), then update `ctftime.snapshotUpdated` in `data/team.ts`. The footer link always points to `/#upcoming`, where the empty state appears when nothing is listed.
 
 ## Publishing writeups
 
@@ -148,11 +135,12 @@ Content integrity rules used throughout the site: do not publish invented flags,
 
 - `lib/ctftime.ts` requests `https://ctftime.org/api/v1/teams/436089/` with a 6 second timeout and a 6 hour revalidation window (`tags: ["ctftime-team"]`).
 - The response is validated field by field before use. On success, the panel in the Achievements area shows the verified 2026 country and global placement from the API.
-- If CTFtime is slow, unreachable, returns an error or returns an unexpected shape, the site falls back silently to the verified 2026 snapshot in `data/competitions.ts` and `data/team.ts`. No error state is shown to visitors; the API route reports `source: "snapshot"` and a `reason` for debugging.
-- `/api/ctftime` returns the live or fallback result with `Cache-Control: public, s-maxage=21600, stale-while-revalidate=3600`.
+- `lib/ctftime-profile.ts` requests the team profile HTML with the same timeout, caches it for six hours (`tags: ["ctftime-profile", "ctftime-planned"]`), parses the "Plan to participate in CTF events" table and checks each event's start against `https://ctftime.org/api/v1/events/<id>/` (`tags: ["ctftime-events", "ctftime-event-<id>"]`). A heading with a table and no event rows is treated as a valid empty schedule; missing rows, bad URLs, bad dates or duplicate event IDs invalidate the parse.
+- If CTFtime is slow, unreachable, returns an error or returns an unexpected shape, the site falls back silently to the verified snapshots: `data/competitions.ts` and `data/team.ts` for the team panel, and `data/events.ts` for planned competitions. No error state is shown to visitors; the API route reports `source: "snapshot"` and a `reason` for debugging.
+- `/api/ctftime` returns the team result under its own fields plus `planned` for the profile schedule, with `Cache-Control: public, s-maxage=21600, stale-while-revalidate=3600`.
 - The competition record, roster and member profile URLs are supplied team data and do not depend on the API.
 
-To update the snapshot after a new competition, edit `data/competitions.ts` (and the About totals in `components/home/About.tsx`), then update `ctftime.snapshotUpdated` in `data/team.ts`.
+To update the record snapshot after a new competition, edit `data/competitions.ts` (and the About totals in `components/home/About.tsx`), then update `ctftime.snapshotUpdated` in `data/team.ts`. Update the planned events snapshot in `data/events.ts` when the team profile schedule changes.
 
 ## Visual assets
 
@@ -169,7 +157,7 @@ This runs two generators in sequence through `scripts/build-assets.mjs`:
 
 The command finishes by checking that key outputs exist. The script can also be run with `PYTHON=/path/to/python npm run assets:build`.
 
-Current artwork lives in `public/images/summit.webp`, `public/images/torii.webp`, `public/images/citadel.webp` and `public/logo/brush.webp`. Keep those files when rebuilding legacy artwork. Player profiles use text only.
+Current artwork lives in `public/images/summit.webp`, `public/images/torii.webp`, `public/images/citadel.webp` and `public/logo/brush.webp`. Keep those files when rebuilding legacy artwork. Member profiles use text only.
 
 ## Design and implementation notes
 
@@ -178,14 +166,14 @@ Current artwork lives in `public/images/summit.webp`, `public/images/torii.webp`
 - **Reduced motion:** Section reveals, embers, smooth scrolling and CSS animations are disabled or simplified under `prefers-reduced-motion: reduce`.
 - **Smooth scrolling:** Section links account for the fixed header. Browsers handle wheel and touch input natively.
 - **Accessibility:** skip link, landmark regions, visible focus styles, focus trap and Escape handling in the mobile menu, scroll locking while overlays are open, labelled form controls, `aria-current` navigation states and alt text for artwork.
-- The homepage reads players on request. CTFtime uses a separate cache.
+- The homepage renders on request. CTFtime uses a separate six-hour cache for the team API and profile.
 
 ## Project structure
 
 ```text
 app/                    App Router pages, API route, metadata routes, global CSS
 components/
-  home/                 Hero, About, Arsenal, Members, Achievements, Writeups preview, Upcoming
+  home/                 Hero, About, Arsenal, Members, Achievements, Writeups preview, PlannedEvents
   layout/               Navbar, Footer, BackToTop, SmoothScroll, Logo
   ui/                   Reveal, Counter, SectionLabel, SmartLink, BrandIcons
   writeups/             Archive explorer, article renderer, TOC, code blocks, callouts
@@ -193,14 +181,14 @@ content/
   _templates/writeup.mdx  Reusable writeup template (not published)
   writeups/             Published MDX files (currently only .gitkeep)
 data/                   Typed team, member, competition, arsenal, event, social and writeup data
-lib/                    CTFtime client, writeup loader, Shiki theme, metadata helpers
+lib/                    CTFtime clients, writeup loader, Shiki theme, metadata helpers
 public/                 Fonts, images, avatars, logo marks and textures
 scripts/                Asset generators and SVG source art
 ```
 
 ## Deployment
 
-Use HTTPS and a Node server with persistent disk. An ephemeral filesystem will lose accounts and results. For multiple server instances, migrate the database to shared storage before deployment.
+Use HTTPS. No database or persistent server storage is required; CTFtime data is fetched and cached by Next.js.
 
 Checklist before going live:
 

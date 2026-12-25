@@ -1,6 +1,6 @@
 # Blood Moon artwork
 
-These assets were generated with the built-in ImageGen tool and exported as WebP for the site. The homepage uses only the summit and wordmark in the hero. The gate and citadel appear farther down the page. Player entries are text-only.
+These assets were generated with the built-in ImageGen tool and exported as WebP for the site. The homepage uses only the summit and wordmark in the hero. The gate and citadel appear farther down the page. Member entries are text-only.
 
 ## Hero landscape
 
@@ -20,7 +20,7 @@ A single wide horizontal wordmark only with transparent background. EXACT TEXT "
 
 Ultra wide 2.35:1 cinematic Japanese sumi-e ink painting, premium key art for a serious samurai epic. Single continuous painting edge to edge. NO typography, writing, frames or graphic elements. Exquisite painterly textures, fine detail, moody dramatic atmosphere. Strictly limited palette ink black, grey fog, and glowing rich red vermilion accents. VERY IMPORTANT composition: entire LEFT 45% of canvas is calm dark negative space, rich ink black with barely visible subtle charcoal cloud textures for later overlay. All action on right. Top edge dark and bottom edge near black. On the RIGHT, centered at 74% across the canvas: a huge weathered vermilion torii gate and stone stairs on a mountain crest above a sea of drifting fog with layers of jagged grey mountain ridges receding to a giant saturated blood red full moon behind the gate. A lone small ronin silhouette walking away up the mossy stairs in black robes with katana and straw kasa. Detailed overhanging windswept ink-black pine tree branches frame at far right. Tiny scatter of windblown red maple leaves in the foreground. A few distant crows. Mysterious, timeless, monumental and serene.
 
-## Archive and weekly rooms
+## Archive
 
 `public/images/citadel.webp`
 

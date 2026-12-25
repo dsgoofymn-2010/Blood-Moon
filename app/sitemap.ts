@@ -13,7 +13,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 1,
     },
-    { url: `${siteUrl}/weekly`, lastModified, changeFrequency: "daily", priority: 0.9 },
     {
       url: `${siteUrl}/achievements`,
       lastModified,

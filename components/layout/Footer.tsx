@@ -10,14 +10,12 @@ import {
 import { SmartLink } from "@/components/ui/SmartLink";
 import { getConfiguredSocials, type SocialKey } from "@/data/socials";
 import { team } from "@/data/team";
-import { getNextUpcomingEvent } from "@/data/events";
 import { safeExternalUrl } from "@/lib/utils";
 
 const FOOTER_LINKS = [
   { label: "Home", href: "/#home" },
   { label: "About", href: "/#about" },
   { label: "Arsenal", href: "/#arsenal" },
-  { label: "Weekly CTF", href: "/weekly" },
   { label: "Players", href: "/#members" },
   { label: "Achievements", href: "/achievements" },
   { label: "Writeups", href: "/writeups" },
@@ -40,7 +38,6 @@ const SOCIAL_ICONS: Record<SocialKey, SocialIcon> = {
 
 export function Footer() {
   const socials = getConfiguredSocials();
-  const hasUpcomingEvent = getNextUpcomingEvent() !== null;
   const year = new Date().getFullYear();
 
   return (
@@ -117,12 +114,10 @@ export function Footer() {
               </div>
             ) : null}
 
-            {hasUpcomingEvent ? (
-              <SmartLink href="/#upcoming" className="link-arrow mt-7">
-                Next competition
-                <ArrowUpRight size={14} strokeWidth={1.7} aria-hidden="true" />
-              </SmartLink>
-            ) : null}
+            <SmartLink href="/#upcoming" className="link-arrow mt-7">
+              Planned competitions
+              <ArrowUpRight size={14} strokeWidth={1.7} aria-hidden="true" />
+            </SmartLink>
           </div>
         </div>
 

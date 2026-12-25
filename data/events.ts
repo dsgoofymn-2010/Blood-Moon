@@ -1,52 +1,40 @@
-export type EventStatus = "planned" | "confirmed";
-
-export interface UpcomingEvent {
-  id: string;
+export interface PlannedEvent {
+  eventId: number;
   name: string;
-  /** ISO 8601 timestamp with offset. 9:00 AM IST is UTC+05:30. */
+  /** ISO 8601 timestamp with offset, sourced from CTFtime. */
   startsAt: string;
-  dateLabel: string;
-  timeLabel: string;
-  timezone: string;
+  /** Public CTFtime event page. */
   url: string;
-  status: EventStatus;
-  statusNote: string;
 }
 
 /**
- * Planned events only. An event is shown while startsAt is in the future and
- * disappears automatically once it starts. Never record a result here.
+ * Verified copy of the "Plan to participate in CTF events" table on
+ * https://ctftime.org/team/436089, taken 25 December 2026.
+ * Shown only when the live CTFtime profile cannot be reached.
  */
-export const upcomingEvents: UpcomingEvent[] = [
+export const plannedEventsSnapshot: PlannedEvent[] = [
   {
-    id: "bypass-ctf-2026-27-qualifiers",
+    eventId: 3429,
+    name: "idktheCTF 2026 [$40,000 in prizes!]",
+    startsAt: "2026-12-26T01:00:00+00:00",
+    url: "https://ctftime.org/event/3429",
+  },
+  {
+    eventId: 3548,
     name: "BYPASS CTF 2026–27 Qualifiers",
-    startsAt: "2026-12-26T09:00:00+05:30",
-    dateLabel: "26 December 2026",
-    timeLabel: "9:00 AM IST",
-    timezone: "Asia/Kolkata",
+    startsAt: "2026-12-26T05:00:00+00:00",
     url: "https://ctftime.org/event/3548",
-    status: "planned",
-    statusNote: "Listed as planned. Participation is not confirmed.",
+  },
+  {
+    eventId: 3516,
+    name: "pothloe CTF 2026",
+    startsAt: "2026-12-27T20:00:00+00:00",
+    url: "https://ctftime.org/event/3516",
+  },
+  {
+    eventId: 3511,
+    name: "THE FINAL EXPLOIT CTF 2026- QUALIFIERS $5M in prizes",
+    startsAt: "2026-12-29T12:00:00+00:00",
+    url: "https://ctftime.org/event/3511",
   },
 ];
-
-export interface NextUpcomingEvent {
-  event: UpcomingEvent;
-  remainingMs: number;
-}
-
-export function getUpcomingEvents(now: number = Date.now()): UpcomingEvent[] {
-  return upcomingEvents
-    .filter((event) => new Date(event.startsAt).getTime() > now)
-    .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime());
-}
-
-export function getNextUpcomingEvent(now: number = Date.now()): NextUpcomingEvent | null {
-  const event = getUpcomingEvents(now)[0];
-  if (!event) return null;
-  return {
-    event,
-    remainingMs: Math.max(0, new Date(event.startsAt).getTime() - now),
-  };
-}

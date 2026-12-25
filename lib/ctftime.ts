@@ -1,9 +1,10 @@
 import "server-only";
 import { team } from "@/data/team";
 
-const TEAM_ID = 436089;
-const CACHE_SECONDS = 6 * 60 * 60;
-const REQUEST_TIMEOUT_MS = 6000;
+export const CTFTIME_TEAM_ID = 436089;
+export const CTFTIME_CACHE_SECONDS = 6 * 60 * 60;
+export const CTFTIME_REQUEST_TIMEOUT_MS = 6000;
+export const CTFTIME_USER_AGENT = "Bl0odM0onSite/1.0 (https://ctftime.org/team/436089)";
 
 export interface RatingYear {
   year: string;
@@ -72,7 +73,7 @@ function parseRatings(value: unknown): RatingYear[] {
 
 export function validateCTFtimeTeam(payload: unknown): CTFtimeTeam | null {
   if (!isRecord(payload)) return null;
-  if (payload.id !== TEAM_ID) return null;
+  if (payload.id !== CTFTIME_TEAM_ID) return null;
 
   const name = readOptionalString(payload.name);
   const primaryAlias = readOptionalString(payload.primary_alias);
@@ -84,7 +85,7 @@ export function validateCTFtimeTeam(payload: unknown): CTFtimeTeam | null {
     : [];
 
   return {
-    id: TEAM_ID,
+    id: CTFTIME_TEAM_ID,
     name,
     primaryAlias,
     country,
@@ -120,10 +121,10 @@ export async function getCTFtimeTeam(): Promise<CTFtimeResult> {
       method: "GET",
       headers: {
         Accept: "application/json",
-        "User-Agent": "Bl0odM0onSite/1.0 (https://ctftime.org/team/436089)",
+        "User-Agent": CTFTIME_USER_AGENT,
       },
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-      next: { revalidate: CACHE_SECONDS, tags: ["ctftime-team"] },
+      signal: AbortSignal.timeout(CTFTIME_REQUEST_TIMEOUT_MS),
+      next: { revalidate: CTFTIME_CACHE_SECONDS, tags: ["ctftime-team"] },
     });
 
     if (!response.ok) {
@@ -149,7 +150,7 @@ export async function getCTFtimeTeam(): Promise<CTFtimeResult> {
       recordYear: team.ctftime.recordYear,
       fetchedAt: new Date().toISOString(),
       endpoint: team.ctftime.apiUrl,
-      cacheSeconds: CACHE_SECONDS,
+      cacheSeconds: CTFTIME_CACHE_SECONDS,
     };
   } catch (error) {
     const isTimeout = error instanceof Error && error.name === "TimeoutError";

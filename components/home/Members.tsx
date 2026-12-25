@@ -2,10 +2,14 @@ import { SmartLink } from "@/components/ui/SmartLink";
 import { ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionLabel } from "@/components/ui/SectionLabel";
-import { directory } from "@/lib/platform";
+import { members } from "@/data/members";
 
 export function Members() {
-  const players = directory();
+  const players = members.map((member) => ({
+    username: member.username,
+    name: member.name ?? "",
+    field: member.specialization ?? "",
+  }));
   return (
     <section id="members" className="section-pad">
       <Reveal className="container-shell">

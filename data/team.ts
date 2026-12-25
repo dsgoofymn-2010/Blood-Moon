@@ -14,7 +14,7 @@ export const team = {
     profileUrl: "https://ctftime.org/team/436089",
     apiUrl: "https://ctftime.org/api/v1/teams/436089/",
     recordYear: 2026,
-    snapshotUpdated: "2026-12-23",
+    snapshotUpdated: "2026-12-25",
   },
   seo: {
     title: "Bl0odM0on | Indian CTF & Cybersecurity Team",
