@@ -1,22 +1,23 @@
+import { WindScene } from "@/components/ui/WindScene";
 import Image from "next/image";
-import { ArrowDown, Users } from "lucide-react";
+import { ArrowDown, ArrowUpRight, CalendarDays } from "lucide-react";
 import { HeroEmbers } from "@/components/home/HeroEmbers";
 import { SmartLink } from "@/components/ui/SmartLink";
+import { type Competition, getBestPlacement, getTopFinishes } from "@/data/competitions";
 import { team } from "@/data/team";
 
-export function Hero() {
+interface HeroProps {
+  tagline: string;
+  playerCount: number;
+  results: Competition[];
+}
+
+export function Hero({ tagline, playerCount, results }: HeroProps) {
+  const best = getBestPlacement(results);
   return (
     <section id="home" className="hero" aria-labelledby="hero-heading">
       <div className="landscape" aria-hidden="true">
-        <Image
-          src="/images/summit.webp"
-          alt=""
-          fill
-          unoptimized
-          loading="eager"
-          fetchPriority="high"
-          className="scene"
-        />
+        <WindScene scene="summit" />
         <HeroEmbers />
       </div>
       <div className="container-shell hero-inner">
@@ -33,16 +34,25 @@ export function Hero() {
               loading="eager"
             />
           </h1>
-          <p className="motto">{team.tagline}</p>
+          <p className="motto">{tagline}</p>
           <div className="hero-actions">
             <SmartLink href="/#members" className="btn btn--primary">
-              <Users size={17} aria-hidden /> Players
+              Meet the team <ArrowDown size={17} aria-hidden />
+            </SmartLink>
+            <SmartLink href="/achievements" className="btn btn--outline">
+              View results <ArrowUpRight size={17} aria-hidden />
             </SmartLink>
           </div>
         </div>
         <div className="hero-bottom">
-          <SmartLink href="/#members" className="explore">
-            <ArrowDown size={18} aria-hidden />Scroll <span>to explore</span>
+          <dl className="hero-record">
+            <div><dt>Players</dt><dd>{playerCount}</dd></div>
+            <div><dt>CTFs played</dt><dd>{results.length}</dd></div>
+            <div><dt>Best rank</dt><dd>{best ? "#" + best : "—"}</dd></div>
+            <div><dt>Top 100 finishes</dt><dd>{getTopFinishes(results).length}</dd></div>
+          </dl>
+          <SmartLink href="/#upcoming" className="explore">
+            <CalendarDays size={18} aria-hidden /> Calendar <ArrowDown size={16} aria-hidden />
           </SmartLink>
         </div>
       </div>

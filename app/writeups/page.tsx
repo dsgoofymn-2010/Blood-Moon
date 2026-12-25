@@ -1,3 +1,4 @@
+import { WindScene } from "@/components/ui/WindScene";
 import type { Metadata } from "next";
 import { ArchiveEmptyState } from "@/components/writeups/ArchiveEmptyState";
 import { Reveal } from "@/components/ui/Reveal";
@@ -26,6 +27,7 @@ export default async function WriteupsPage({ searchParams }: WriteupsPageProps) 
   if (!writeups.length) {
     return (
       <section className="archive-banner archive-page">
+        <WindScene scene="citadel" />
         <div className="container-shell">
           <h1 className="origin">The archive</h1>
           <ArchiveEmptyState />
@@ -47,7 +49,7 @@ export default async function WriteupsPage({ searchParams }: WriteupsPageProps) 
 
       <div className="container-shell relative">
         <Reveal>
-          <SectionLabel index="05" label="Writeups" aside="The archive / Field notes" />
+          <SectionLabel label="Writeups" aside="The archive / Field notes" />
         </Reveal>
 
         <div className="mt-9 grid gap-7 lg:grid-cols-12 lg:items-end lg:gap-8">

@@ -19,6 +19,7 @@ const FOOTER_LINKS = [
   { label: "Players", href: "/#members" },
   { label: "Achievements", href: "/achievements" },
   { label: "Writeups", href: "/writeups" },
+  { label: "Team admin", href: "/admin" },
 ];
 
 type SocialIcon = ComponentType<{
@@ -46,9 +47,6 @@ export function Footer() {
         <div className="grid gap-12 pb-16 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-5">
             <Logo />
-            <p className="mt-6 max-w-sm font-sans text-xl leading-snug tracking-[-0.01em] text-[#dedede]">
-              &ldquo;{team.tagline}&rdquo;
-            </p>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-smoke">{team.description}</p>
           </div>
 

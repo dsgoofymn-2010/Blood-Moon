@@ -1,3 +1,4 @@
+import { getSite } from "@/lib/site";
 import type { Metadata } from "next";
 import { About } from "@/components/home/About";
 import { BattlePreview } from "@/components/home/BattlePreview";
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
+  const site = getSite();
   const writeups = getAllWriteups();
   const writeupMetas = writeups.map(toWriteupMeta);
   const arsenalWriteups = writeups.map((writeup) => ({
@@ -26,11 +28,11 @@ export default function HomePage() {
 
   return (
     <>
-      <Hero />
-      <Members />
-      <About />
+      <Hero tagline={site.tagline} playerCount={site.players.length} results={site.results} />
+      <Members site={site} />
+      <About about={site.about} />
       <Arsenal writeups={arsenalWriteups} />
-      <BattlePreview />
+      <BattlePreview competitions={site.results} />
       <ArchivePreview writeups={writeupMetas} />
       <PlannedEvents />
     </>

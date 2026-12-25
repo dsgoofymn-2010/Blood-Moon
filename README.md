@@ -45,7 +45,7 @@ Open `http://localhost:3000`.
 
 ## Environment variables
 
-All variables are optional for a local run. Copy `.env.example` to `.env.local` and fill in what you need.
+All variables are optional for browsing the public site. Copy `.env.example` to `.env.local` and fill in what you need.
 
 | Variable | Used for |
 | --- | --- |
@@ -63,8 +63,9 @@ Every social link is **hidden everywhere** while its variable is empty or unset.
 | Route | Description |
 | --- | --- |
 | `/` | Full team narrative: hero, Players, About, Arsenal, Achievements, Writeups preview, planned competitions and footer |
+| `/admin` | Password-protected team dashboard |
 | `/achievements` | Full battle record with search, year filter, sort, rating chart and the mobile scoreboard |
-| `/members/[username]` | Text-only public team member profile |
+| `/members/[username]` | Public team member profile |
 | `/writeups` | The Archive, with search and category, competition, difficulty and sort filters. Shows a dedicated empty state while no writeups are published |
 | `/writeups/[slug]` | Article page with syntax highlighting, copy code buttons, table of contents, reading progress, related writeups and previous/next links |
 | `/api/ctftime` | Cached JSON endpoint wrapping the CTFtime team API and the planned competitions from the team profile |
@@ -73,7 +74,13 @@ Every social link is **hidden everywhere** while its variable is empty or unset.
 
 ## Editing team data
 
-All content lives in typed data files:
+Open /admin to manage players, competition results, the homepage tagline and About text. Set ADMIN_PASSWORD in .env.local to a unique random value of at least 20 characters (17 for local development) and restart the server. Sign-in is disabled when the password is missing or too short.
+
+In **Participation**, select a recent or upcoming CTF, check the participating players and choose **Save participation**. The CTF count beside a player opens their competition checklist. Enter each player’s CTF points in either checklist. A blank score displays as pending. Participation and points appear in the public roster and player profiles and carry over when a result uses the same CTFtime event URL. Add LinkedIn and TryHackMe profile URLs under **Players**.
+
+The first save stores the roster, results, participation and homepage text together in .local/site.sqlite. Subsequent edits use that snapshot. Keep this file on a persistent writable volume for a single Node server, and include it in backups. The password and database are excluded from Git.
+
+The initial data and file-managed content live in these files:
 
 | File | What it controls |
 | --- | --- |

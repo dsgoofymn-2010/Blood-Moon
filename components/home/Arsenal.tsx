@@ -35,10 +35,10 @@ export function Arsenal({ writeups = [] }: ArsenalProps) {
     <section id="arsenal" className="section-pad relative overflow-clip border-y border-line bg-panel">
       <div className="container-shell relative">
         <Reveal>
-          <SectionLabel index="03" label="Arsenal" />
+          <SectionLabel label="Arsenal" />
           <div className="section-heading">
             <h2 className="section-title">Our disciplines</h2>
-            <p>Explore the categories of challenges we tackle in competition.</p>
+            <p>Choose a discipline to see our approach and the topics we practice.</p>
           </div>
         </Reveal>
 

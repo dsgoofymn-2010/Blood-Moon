@@ -11,6 +11,7 @@ export interface Member {
   bio: string | null;
   github: string | null;
   linkedin: string | null;
+  tryhackme?: string | null;
   website: string | null;
   joinedLabel: string | null;
 }
@@ -20,18 +21,6 @@ export const members: Member[] = [
     username: "OxROB1N",
     slug: "oxrob1n",
     profileUrl: "https://ctftime.org/user/270804",
-    name: null,
-    specialization: null,
-    bio: null,
-    github: null,
-    linkedin: null,
-    website: null,
-    joinedLabel: null,
-  },
-  {
-    username: ".R4Y.",
-    slug: "r4y",
-    profileUrl: "https://ctftime.org/user/270928",
     name: null,
     specialization: null,
     bio: null,
@@ -114,7 +103,7 @@ export const members: Member[] = [
   },
 ];
 
-export function getMemberByUsername(username: string): Member | undefined {
+export function getMemberByUsername(username: string, roster = members): Member | undefined {
   let decoded = username;
   try {
     decoded = decodeURIComponent(username);
@@ -129,7 +118,7 @@ export function getMemberByUsername(username: string): Member | undefined {
   );
   if (candidates.size === 0) return undefined;
 
-  return members.find((member) => {
+  return roster.find((member) => {
     const usernameLower = member.username.toLowerCase();
     const usernameWithoutTrailingDots = usernameLower.replace(/\.+$/, "");
     const usernameWithoutEdgeDots = usernameLower.replace(/^\.+|\.+$/g, "");
@@ -142,8 +131,8 @@ export function getMemberByUsername(username: string): Member | undefined {
   });
 }
 
-export function getMemberBySlug(slug: string): Member | undefined {
-  return members.find((member) => member.slug === slug);
+export function getMemberBySlug(slug: string, roster = members): Member | undefined {
+  return roster.find((member) => member.slug === slug);
 }
 
 export function getMemberPageHref(member: Member): string {

@@ -35,7 +35,6 @@ export async function PlannedEvents() {
       <div className="container-shell relative">
         <Reveal>
           <SectionLabel
-            index="06"
             label="Planned competitions"
             aside={`CTFtime / Team ${team.ctftime.teamId}`}
           />
@@ -49,8 +48,7 @@ export async function PlannedEvents() {
           </Reveal>
           <Reveal delay={0.08} className="lg:col-span-5 lg:pb-2">
             <p className="max-w-[31rem] text-[0.98rem] leading-[1.8] text-[#ababab] lg:ml-auto">
-              The competitions listed as planned on our CTFtime team profile, with every time shown
-              in IST. Each entry opens its CTFtime event page.
+              Our upcoming CTFs, with start times in India Standard Time (IST).
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 lg:justify-end">
               <span className="inline-flex items-center gap-2 font-mono text-[0.62rem] font-medium uppercase tracking-[0.16em] text-[#c4c4c4]">
@@ -245,8 +243,7 @@ export async function PlannedEvents() {
           <Reveal className="mt-10 border border-line bg-[#050505] p-6 sm:mt-12 sm:p-8">
             <p className="mono-label">Nothing scheduled</p>
             <p className="mt-4 max-w-[42rem] text-[0.98rem] leading-[1.8] text-[#ababab]">
-              No upcoming competitions are currently listed as planned on our CTFtime team profile.
-              Check the profile directly for the latest schedule.
+              Our next competition will appear here when the team adds it on CTFtime.
             </p>
             <a
               href={team.ctftime.profileUrl}

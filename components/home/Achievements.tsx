@@ -13,7 +13,6 @@ import { RatingChart } from "@/components/home/RatingChart";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import {
-  competitions,
   competitionMeta,
   getCompetitionYears,
   getTopFinishes,
@@ -106,23 +105,25 @@ function filterAndSort(
 }
 
 interface AchievementsProps {
+  competitions: Competition[];
+  updated: string;
   /** Server-rendered CTFtime panel, passed from the page. */
   ctftimePanel: ReactNode;
   /** Adds the fixed-header offset when used as the dedicated page body. */
   page?: boolean;
 }
 
-export function Achievements({ ctftimePanel, page = false }: AchievementsProps) {
+export function Achievements({ competitions, updated, ctftimePanel, page = false }: AchievementsProps) {
   const [query, setQuery] = useState("");
   const [year, setYear] = useState("all");
   const [sort, setSort] = useState<SortKey>("placement-asc");
 
-  const years = useMemo(() => getCompetitionYears(competitions), []);
-  const topFinishes = useMemo(() => getTopFinishes(competitions), []);
-  const totalRatingPoints = useMemo(() => sumRatingPoints(competitions), []);
+  const years = useMemo(() => getCompetitionYears(competitions), [competitions]);
+  const topFinishes = useMemo(() => getTopFinishes(competitions), [competitions]);
+  const totalRatingPoints = useMemo(() => sumRatingPoints(competitions), [competitions]);
   const visible = useMemo(
     () => filterAndSort(competitions, query, year, sort),
-    [query, year, sort],
+    [competitions, query, year, sort],
   );
 
   const hasActiveFilters = query.trim() !== "" || year !== "all" || sort !== "placement-asc";
@@ -156,7 +157,7 @@ export function Achievements({ ctftimePanel, page = false }: AchievementsProps) 
 
       <div className="container-shell relative">
         <Reveal>
-          <SectionLabel index="04" label="Achievements" aside={`CTFtime record / ${competitionMeta.recordYear}`} />
+          <SectionLabel label="Achievements" aside="CTFtime record" />
         </Reveal>
 
         <div className="mt-9 grid gap-7 lg:grid-cols-12 lg:items-end lg:gap-8">
@@ -167,7 +168,7 @@ export function Achievements({ ctftimePanel, page = false }: AchievementsProps) 
           </Reveal>
           <Reveal delay={0.08} className="lg:col-span-5 lg:pb-2">
             <p className="max-w-[28rem] text-[0.98rem] leading-[1.8] text-[#ababab] lg:ml-auto">
-              We placed in the top 100 at {topFinishes.length} of our {competitions.length} competitions in {competitionMeta.recordYear}.
+              {competitions.length ? `${topFinishes.length} top-100 finishes across ${competitions.length} events.` : "No results published yet."}
             </p>
           </Reveal>
         </div>
@@ -292,7 +293,7 @@ export function Achievements({ ctftimePanel, page = false }: AchievementsProps) 
         <div className="hidden overflow-x-auto md:block" data-testid="scoreboard-desktop">
           <table className="scoreboard-table w-full min-w-[680px]">
             <caption className="sr-only">
-              Bl0odM0on 2026 recorded competitions, placements, CTF Points and CTFtime Rating
+              Bl0odM0on recorded competitions, placements, CTF Points and CTFtime Rating
               Points
             </caption>
             <thead>
@@ -372,7 +373,7 @@ export function Achievements({ ctftimePanel, page = false }: AchievementsProps) 
           </table>
         </div>
 
-        <ul className="border-t border-line md:hidden" data-testid="scoreboard-mobile">
+        <ul className="scoreboard-mobile border-t border-line md:hidden" data-testid="scoreboard-mobile">
           {visible.map((event) => (
             <li key={event.id} className="border-b border-line py-5">
               <div className="flex items-start justify-between gap-4">
@@ -469,7 +470,7 @@ export function Achievements({ ctftimePanel, page = false }: AchievementsProps) 
                 <div>
                   <p className="mono-label">Rating contribution</p>
                   <h3 className="mt-2 font-sans text-[1.45rem] font-medium leading-tight tracking-[-0.025em] text-ink sm:text-[1.7rem]">
-                    Where the {formatDecimal(totalRatingPoints)} comes from.
+                    Rating points by competition
                   </h3>
                 </div>
                 <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#858585]">
@@ -478,7 +479,7 @@ export function Achievements({ ctftimePanel, page = false }: AchievementsProps) 
               </div>
 
               <div className="mt-6">
-                <RatingChart competitions={competitions} />
+                {competitions.length > 0 && <RatingChart competitions={competitions} />}
               </div>
 
               <p className="mt-4 border-t border-line pt-4 font-mono text-xs leading-relaxed uppercase tracking-[0.13em] text-[#7f7f7f]">
@@ -494,9 +495,9 @@ export function Achievements({ ctftimePanel, page = false }: AchievementsProps) 
         </div>
 
         <div className="mt-10 flex flex-col gap-2 border-t border-line pt-5 font-mono text-xs uppercase tracking-[0.13em] text-[#747474] sm:flex-row sm:items-center sm:justify-between">
-          <p>Source: {competitionMeta.source}</p>
+          <p>Source: Team records from CTFtime</p>
           <p className="flex items-center gap-2">
-            Snapshot updated {formatLongDate(competitionMeta.updated)}
+            Snapshot updated {formatLongDate(updated)}
             <ArrowUpRight size={12} aria-hidden="true" />
           </p>
         </div>

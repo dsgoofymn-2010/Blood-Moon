@@ -14,17 +14,6 @@ import type { Competition } from "@/data/competitions";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 import { formatDecimal } from "@/lib/utils";
 
-const SHORT_NAMES: Record<string, string> = {
-  "backdoorctf-2026": "BackdoorCTF",
-  "l3m0n-ctf-2026-quals": "L3m0n CTF",
-  "h7ctf-2026-quals": "H7CTF",
-  "tfc-ctf-2026": "TFC CTF",
-  "compfest-ctf-2026": "COMPFEST",
-  "n1ph3rs-3-0-ctf": "$N1PH€RS",
-  "scriptctf-2026": "scriptCTF",
-  "tjctf-2026": "TJCTF",
-};
-
 interface ChartDatum {
   id: string;
   name: string;
@@ -61,14 +50,14 @@ export function RatingChart({ competitions }: RatingChartProps) {
         .map((event) => ({
           id: event.id,
           name: event.name,
-          shortName: SHORT_NAMES[event.id] ?? event.name,
+          shortName: event.name.replace(/\s+20\d\d.*$/, "").slice(0, 14),
           rank: event.rank,
           ratingPoints: event.ratingPoints,
         })),
     [competitions],
   );
 
-  const height = width > 0 && width < 460 ? 330 : 356;
+  const height = Math.max(width > 0 && width < 460 ? 330 : 356, data.length * 36 + 48);
   const tickSize = width > 0 && width < 460 ? 9.5 : 10.5;
   const yAxisWidth = width > 0 && width < 460 ? 82 : 96;
 
@@ -93,8 +82,7 @@ export function RatingChart({ competitions }: RatingChartProps) {
             <CartesianGrid horizontal={false} stroke="#1f1f1f" strokeDasharray="3 6" />
             <XAxis
               type="number"
-              domain={[0, 14]}
-              ticks={[0, 2, 4, 6, 8, 10, 12, 14]}
+              domain={[0, "auto"]}
               tick={{
                 fill: "#8d8d8d",
                 fontSize: tickSize,

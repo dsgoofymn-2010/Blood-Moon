@@ -1,7 +1,10 @@
+import { getSite } from "@/lib/site";
 import type { MetadataRoute } from "next";
-import { getMemberPageHref, members } from "@/data/members";
+import { getMemberPageHref } from "@/data/members";
 import { siteUrl } from "@/lib/metadata";
 import { getAllWriteups } from "@/lib/writeups";
+
+export const dynamic = "force-dynamic";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();
@@ -27,7 +30,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
-  const memberRoutes: MetadataRoute.Sitemap = members.map((member) => ({
+  const memberRoutes: MetadataRoute.Sitemap = getSite().players.map((member) => ({
     url: `${siteUrl}${getMemberPageHref(member)}`,
     lastModified,
     changeFrequency: "monthly",

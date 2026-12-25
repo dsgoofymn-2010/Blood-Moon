@@ -127,8 +127,7 @@ export function CTFtimePanel({ result }: CTFtimePanelProps) {
             </dl>
 
             <p className="mt-6 border-t border-line pt-5 text-[0.8rem] leading-[1.75] text-[#8f8f8f]">
-              The public CTFtime profile could not be reached just now, so live fields are hidden and
-              the verified snapshot is shown instead. The 2026 record below stays available.
+              CTFtime is unavailable. The team details above come from our last saved snapshot.
             </p>
           </>
         )}

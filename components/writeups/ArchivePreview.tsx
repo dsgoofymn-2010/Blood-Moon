@@ -1,3 +1,4 @@
+import { WindScene } from "@/components/ui/WindScene";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
@@ -16,8 +17,9 @@ export function ArchivePreview({ writeups }: ArchivePreviewProps) {
   if (latest.length === 0) {
     return (
       <section id="archive" className="archive-banner">
+        <WindScene scene="citadel" />
         <Reveal className="container-shell">
-          <SectionLabel index="05" label="The archive" />
+          <SectionLabel label="The archive" />
           <ArchiveEmptyState variant="compact" />
         </Reveal>
       </section>
@@ -32,7 +34,7 @@ export function ArchivePreview({ writeups }: ArchivePreviewProps) {
     >
       <div className="container-shell relative">
         <Reveal>
-          <SectionLabel index="05" label="Archive" aside="Field notes / Writeups" />
+          <SectionLabel label="Archive" aside="Field notes / Writeups" />
         </Reveal>
 
         <div className="mt-9 grid gap-7 lg:grid-cols-12 lg:items-end lg:gap-8">

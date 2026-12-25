@@ -4,7 +4,8 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, LockKeyhole, Menu, X } from "lucide-react";
+import { team } from "@/data/team";
 import { Logo } from "@/components/layout/Logo";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { lockPageScroll, scrollToHash } from "@/lib/scroll";
@@ -13,17 +14,17 @@ interface NavItem {
   key: string;
   label: string;
   href: string;
-  index: string;
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { key: "home", label: "Home", href: "/#home", index: "01" },
-  { key: "members", label: "Players", href: "/#members", index: "02" },
-  { key: "achievements", label: "Results", href: "/achievements", index: "03" },
-  { key: "writeups", label: "Writeups", href: "/writeups", index: "04" },
+  { key: "home", label: "Home", href: "/#home" },
+  { key: "members", label: "Players", href: "/#members" },
+  { key: "achievements", label: "Results", href: "/achievements" },
+  { key: "writeups", label: "Writeups", href: "/writeups" },
+  { key: "upcoming", label: "Calendar", href: "/#upcoming" },
 ];
 
-const HOME_SECTIONS = ["home", "members", "about", "arsenal", "achievements", "archive"];
+const HOME_SECTIONS = ["home", "members", "about", "arsenal", "achievements", "archive", "upcoming"];
 
 const listVariants = {
   hidden: {},
@@ -192,11 +193,17 @@ export function Navbar() {
             })}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="nav-actions">
+            <a href={team.ctftime.profileUrl} target="_blank" rel="noreferrer" className="nav-ctf">
+              CTFtime <ArrowUpRight size={16} aria-hidden />
+            </a>
+            <Link href="/admin" className="nav-admin" aria-current={pathname === "/admin" ? "page" : undefined}>
+              <LockKeyhole size={15} aria-hidden />Admin
+            </Link>
             <button
               ref={menuButtonRef}
               type="button"
-              className="flex h-11 w-11 items-center justify-center border border-[#332020] text-ink transition-colors hover:border-crimson hover:text-crimson lg:hidden"
+              className="flex h-11 w-11 items-center justify-center text-ink transition-colors hover:text-crimson lg:hidden"
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
               aria-label="Open navigation menu"
@@ -255,7 +262,6 @@ export function Navbar() {
                         >
                           <span>{item.label}</span>
                           <span className="mobile-menu__index flex items-center gap-3 font-mono text-[0.65rem] font-medium tracking-[0.16em] text-smoke">
-                            {item.index}
                             <ArrowUpRight size={17} strokeWidth={1.5} aria-hidden="true" />
                           </span>
                         </Link>
@@ -264,6 +270,12 @@ export function Navbar() {
                   })}
                 </ul>
               </motion.nav>
+              <div className="mobile-tools">
+                <a href={team.ctftime.profileUrl} target="_blank" rel="noreferrer">CTFtime <ArrowUpRight size={17} /></a>
+                <Link href="/admin" onClick={() => setMenuOpen(false)}>
+                  <LockKeyhole size={16} aria-hidden /> Team admin
+                </Link>
+              </div>
             </div>
           </motion.div>
         ) : null}

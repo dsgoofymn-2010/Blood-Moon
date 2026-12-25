@@ -2,21 +2,22 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionLabel } from "@/components/ui/SectionLabel";
-import { competitions, competitionMeta } from "@/data/competitions";
+import type { Competition } from "@/data/competitions";
 import { formatInteger } from "@/lib/utils";
 
-export function BattlePreview() {
+export function BattlePreview({ competitions }: { competitions: Competition[] }) {
   const best = [...competitions].sort((a, b) => a.rank - b.rank).slice(0, 3);
   return (
     <section id="achievements" aria-labelledby="results-title" className="section-pad bg-panel">
       <Reveal className="container-shell">
-        <SectionLabel index="04" label="Achievements" aside={`Best placements / ${competitionMeta.recordYear}`} />
+        <SectionLabel label="Achievements" aside="Best placements" />
         <div className="section-heading">
           <h2 id="results-title" className="section-title">Battle record</h2>
           <Link href="/achievements" className="btn btn--outline">
             All results <ArrowUpRight size={17} aria-hidden />
           </Link>
         </div>
+        {!best.length && <p>Competition results will appear here.</p>}
         <ol className="results">
           {best.map((event) => (
             <li key={event.id}>
