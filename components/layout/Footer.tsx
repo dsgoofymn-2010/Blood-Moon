@@ -119,10 +119,20 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-3 border-t border-line py-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#8b8b8b]">
-            &copy; {year} Bl0odM0on. All rights reserved.
-          </p>
+        <div className="flex flex-col items-start gap-2 border-t border-line py-6 sm:pr-14 md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-col items-start gap-1 font-mono text-xs uppercase tracking-[0.14em] text-[#8b8b8b] lg:flex-row lg:items-center lg:gap-6">
+            <p>&copy; {year} Bl0odM0on. All rights reserved.</p>
+            <a
+              href="https://menefides.site/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex min-h-11 items-center gap-2"
+            >
+              Made by
+              <span className="text-ink transition-colors group-hover:text-crimson">Menefides</span>
+              <ArrowUpRight size={15} className="text-crimson" aria-hidden="true" />
+            </a>
+          </div>
           <p className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.14em] text-[#8b8b8b]">
             <span lang="ja" className="font-jp text-xs tracking-[0.28em] text-[#a33]">
               血月
