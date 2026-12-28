@@ -11,6 +11,14 @@ const schema = [
   "CREATE TABLE IF NOT EXISTS content (id INTEGER PRIMARY KEY CHECK(id = 1), revision INTEGER NOT NULL, body TEXT NOT NULL)",
   "CREATE TABLE IF NOT EXISTS admin_sessions (digest TEXT PRIMARY KEY, expires BIGINT NOT NULL)",
   "CREATE TABLE IF NOT EXISTS login_limit (id INTEGER PRIMARY KEY CHECK(id = 1), attempts INTEGER NOT NULL, resets BIGINT NOT NULL)",
+  "CREATE TABLE IF NOT EXISTS accounts (google_id TEXT PRIMARY KEY, email TEXT NOT NULL)",
+  "CREATE TABLE IF NOT EXISTS account_sessions (digest TEXT PRIMARY KEY, google_id TEXT NOT NULL REFERENCES accounts(google_id), expires BIGINT NOT NULL)",
+  `CREATE TABLE IF NOT EXISTS membership_requests (
+    google_id TEXT PRIMARY KEY REFERENCES accounts(google_id),
+    id TEXT UNIQUE NOT NULL, handle TEXT NOT NULL, interests TEXT NOT NULL,
+    motivation TEXT NOT NULL, submitted TEXT NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('pending', 'approved', 'declined'))
+  )`,
 ];
 
 let local: DatabaseSync | undefined;

@@ -55,6 +55,10 @@ All variables are optional for browsing the public site. Copy `.env.example` to 
 | `NEXT_PUBLIC_LINKEDIN_URL` | LinkedIn page |
 | `NEXT_PUBLIC_INSTAGRAM_URL` | Instagram profile |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Turns into a `mailto:` link |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Server-side Google OAuth web client credentials |
+| `GOOGLE_AUTH_ORIGIN` | Optional origin override for Google sign-in, including the port |
+| `ADMIN_PASSWORD` | Private dashboard password, at least 17 characters |
+| `DATABASE_URL` | Pooled Postgres connection for accounts, sessions, requests and published content on Vercel |
 
 Every social link is **hidden everywhere** while its variable is empty or unset. There are no placeholder or fake profile links in the footer. Since these values are inlined at build time, rebuild after changing them.
 
@@ -63,7 +67,9 @@ Every social link is **hidden everywhere** while its variable is empty or unset.
 | Route | Description |
 | --- | --- |
 | `/` | Full team narrative: hero, Players, About, Arsenal, Achievements, Writeups preview, planned competitions and footer |
-| `/admin` | Password-protected team dashboard |
+| `/account` | Google login for Players and Members, membership application and status |
+| `/events` | Public schedule with CTF, Workshop and Webinar filters and external links |
+| `/admin` | Password-protected team dashboard, available by direct URL |
 | `/achievements` | Full battle record with search, year filter, sort, rating chart and the mobile scoreboard |
 | `/members/[username]` | Public team member profile |
 | `/writeups` | The Archive, with search and category, competition, difficulty and sort filters. Shows a dedicated empty state while no writeups are published |
@@ -72,19 +78,30 @@ Every social link is **hidden everywhere** while its variable is empty or unset.
 | `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest` | Generated metadata routes |
 | anything else | Branded 404 page (`app/not-found.tsx`) |
 
+## Google sign-in setup
+
+1. In [Google Auth Platform](https://console.cloud.google.com/auth/clients), configure the app audience and create an OAuth client of type **Web application**. Both login choices use this client and only request `openid email`.
+2. Register `http://localhost:3000/api/auth/google/callback` as an authorized redirect URI for local development. For production, register the exact deployed HTTPS origin followed by `/api/auth/google/callback`, for example `https://bl0odm0on.vercel.app/api/auth/google/callback`.
+3. Save `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env.local` and the deployment environment. Keep the secret out of Git. The callback defaults to `http://localhost:3000` during development and uses `NEXT_PUBLIC_SITE_URL` in production. If the browser uses another origin, set `GOOGLE_AUTH_ORIGIN` to that origin and register its callback too.
+4. Restart the server or redeploy. Open `/account` on the registered host and choose **Player** to create an account. Google sign-in stays disabled until credentials and storage are configured.
+
+Player accounts can submit a handle, interests and reason for joining. **Requests** in `/admin` shows the verified email and application, with pending requests first. Approval enables **Member** login for that Google account. Refresh `/account` to see the decision. Declined players can reapply. Approval keeps the application private and leaves the public roster under **Players** unchanged. The dashboard has its own password and session.
+
 ## Editing team data
 
-Open `/admin` to manage players, competition results, the homepage tagline and About text. Set `ADMIN_PASSWORD` to a unique random value of at least 17 characters. For local development, set it in `.env.local` and restart the server.
+Open `/admin` to manage events, membership requests, players, competition results, the homepage tagline and About text. Set `ADMIN_PASSWORD` to a unique random value of at least 17 characters. For local development, set it in `.env.local` and restart the server.
+
+In **Events**, choose **Add event** and enter its name, type, start date and time in IST, HTTP or HTTPS redirect URL and description. Publishing makes it visible at `/events`. Use **Edit** to change any field or remove the listing. Each **Open event** link opens the configured destination in a new tab. The homepage CTFtime calendar remains separate.
 
 ### Vercel setup
 
 1. In the project's **Storage** tab connect a dedicated Neon Postgres database to **Production**. Use password authentication and keep the default `DATABASE_URL` variable name. The server creates the tables on first use.
 2. Under **Settings → Environment Variables**, set `ADMIN_PASSWORD` for Production as a sensitive variable. Keep both variables server-only. Use a separate database and password for preview deployments if needed.
-3. Redeploy and visit `/admin`. The public site can display the repository defaults without a database, but Vercel sign-in requires both settings. Sessions, login limits and published edits use Postgres across deployments.
+3. Redeploy and visit `/admin`. The public site can display the repository defaults without a database, but dashboard access requires both settings. Google sign-in also needs the OAuth credentials above. Sessions, login limits and published edits use Postgres across deployments.
 
 In **Participation**, select a recent or upcoming CTF, check the participating players and choose **Save participation**. The CTF count beside a player opens their competition checklist. Enter each player’s CTF points in either checklist. A blank score displays as pending. Participation and points appear in the public roster and player profiles and carry over when a result uses the same CTFtime event URL. Add LinkedIn and TryHackMe profile URLs under **Players**.
 
-The first save stores the roster, results, participation and homepage text together. Subsequent edits use that snapshot. Outside Vercel, leaving `DATABASE_URL` empty uses `.local/site.sqlite` on a single Node server. Back up that file and keep it out of Git. Local edits are not automatically copied to Postgres.
+The first save stores the roster, results, participation, community events and homepage text together. Subsequent edits use that snapshot. Outside Vercel, leaving `DATABASE_URL` empty uses `.local/site.sqlite` on a single Node server. Back up that file and keep it out of Git. Local edits are not automatically copied to Postgres.
 
 The initial data and file-managed content live in these files:
 
@@ -201,7 +218,7 @@ scripts/                Asset generators and SVG source art
 
 ## Deployment
 
-Use HTTPS. No database or persistent server storage is required; CTFtime data is fetched and cached by Next.js.
+Use HTTPS and persistent storage for accounts and dashboard edits. On Vercel, configure Postgres as described above. Next.js caches CTFtime data separately.
 
 Checklist before going live:
 

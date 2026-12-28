@@ -19,7 +19,8 @@ const FOOTER_LINKS = [
   { label: "Players", href: "/#members" },
   { label: "Achievements", href: "/achievements" },
   { label: "Writeups", href: "/writeups" },
-  { label: "Team admin", href: "/admin" },
+  { label: "Events", href: "/events" },
+  { label: "My account", href: "/account" },
 ];
 
 type SocialIcon = ComponentType<{

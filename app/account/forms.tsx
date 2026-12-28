@@ -1,0 +1,53 @@
+"use client";
+
+import { useActionState, useState } from "react";
+import { useFormStatus } from "react-dom";
+import { ArrowRight } from "lucide-react";
+import { applyForMembership, login } from "./actions";
+
+function GoogleButton({ enabled }: { enabled: boolean }) {
+  const { pending } = useFormStatus();
+  return (
+    <button className="google-button" disabled={!enabled || pending}>
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden>
+        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.57c2.09-1.92 3.27-4.75 3.27-8.09Z" />
+        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.76c-.99.66-2.25 1.05-3.71 1.05a6.61 6.61 0 0 1-6.21-4.56H2.1v2.84A11 11 0 0 0 12 23Z" />
+        <path fill="#FBBC05" d="M5.79 14.07a6.6 6.6 0 0 1 0-4.14V7.09H2.1a11 11 0 0 0 0 9.82Z" />
+        <path fill="#EA4335" d="M12 5.37c1.62 0 3.07.56 4.21 1.65l3.15-3.15A10.56 10.56 0 0 0 12 1a11 11 0 0 0-9.9 6.09l3.69 2.84A6.61 6.61 0 0 1 12 5.37Z" />
+      </svg>
+      {pending ? "Connecting…" : "Continue with Google"}
+    </button>
+  );
+}
+
+export function GoogleLogin({ enabled }: { enabled: boolean }) {
+  const [member, setMember] = useState(false);
+  return (
+    <form action={login}>
+      <fieldset className="account-modes">
+        <legend className="sr-only">Log in as</legend>
+        <label><input type="radio" name="mode" value="player" checked={!member} onChange={() => setMember(false)} />Player</label>
+        <label><input type="radio" name="mode" value="member" checked={member} onChange={() => setMember(true)} />Member</label>
+      </fieldset>
+      <p aria-live="polite">{member
+        ? "Use the Google account approved for your Blood Moon membership."
+        : "Open to everyone. Sign in or create a player account to apply for Blood Moon membership."}</p>
+      <GoogleButton enabled={enabled} />
+    </form>
+  );
+}
+
+export function MembershipForm() {
+  const [error, action, pending] = useActionState(applyForMembership, "");
+  return (
+    <form className="membership-form" action={action}>
+      <label>Player handle<input name="handle" autoComplete="nickname" maxLength={40} required /></label>
+      <label>Areas of interest<input name="interests" maxLength={160} required /></label>
+      <label>Why do you want to join Blood Moon?<textarea name="motivation" rows={4} maxLength={1000} required /></label>
+      {error && <p role="alert">{error}</p>}
+      <button disabled={pending} className="btn btn--primary">
+        {pending ? "Sending…" : "Request membership"} <ArrowRight size={17} aria-hidden />
+      </button>
+    </form>
+  );
+}

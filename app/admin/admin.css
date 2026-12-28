@@ -45,7 +45,8 @@
 .admin-row button:hover, .admin header button:hover { background: #2a2a2a; }
 .admin nav {
   margin: 1.4rem 0 2rem;
-  gap: clamp(1.25rem, 3.5vw, 2.5rem);
+  flex-wrap: wrap;
+  gap: 0 clamp(1rem, 2vw, 2rem);
   border-bottom: 1px solid #303030;
 }
 .admin nav button {
@@ -128,7 +129,7 @@ body:has(.admin dialog[open]) { overflow: hidden; }
 .admin fieldset:not([hidden]), .admin-scores { display: grid; gap: 1rem; }
 .admin-scores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .admin label { display: grid; gap: .4rem; font-size: .9rem; color: #ddd; min-width: 0; }
-.admin input, .admin textarea {
+.admin input, .admin textarea, .admin select {
   width: 100%;
   padding: .65rem .8rem;
   background: #252525;
@@ -138,6 +139,14 @@ body:has(.admin dialog[open]) { overflow: hidden; }
   color: white;
   min-width: 0;
 }
+.request-row { padding: 1.25rem; }
+.request-row + .request-row { border-top: 1px solid #333; }
+.request-row h3 { font-size: 1.2rem; font-weight: 600; }
+.request-row strong { text-transform: capitalize; font-size: .92rem; color: #bbb; }
+.request-row:has(form) strong { color: #ff8279; }
+.request-row small { color: #aaa; }
+.request-row p + p, .request-row small + p { margin-top: .7rem; }
+.request-row form { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
 .admin dialog p { margin-top: 1rem; }
 .admin-actions { justify-content: flex-end; margin-top: 1.6rem; flex-wrap: wrap; gap: .65rem; }
 .admin-actions .danger { margin-right: auto; background: transparent; padding-inline: 0; }
@@ -155,7 +164,7 @@ body:has(.admin dialog[open]) { overflow: hidden; }
   .admin { padding-top: calc(var(--nav-height) + 1.5rem); padding-bottom: 3rem; }
   .admin-login > div { padding-block: 1.25rem; }
   .admin-login h1 { font-size: 3.75rem; }
-  .admin nav { margin: .8rem 0 1.25rem; justify-content: space-between; gap: .3rem; }
+  .admin nav { margin: .8rem 0 1.25rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
   .admin nav svg, .admin nav span { display: none; }
   .admin-tools { flex-wrap: wrap; gap: .8rem; }
   .admin .admin-tools h2 { flex: 1; }

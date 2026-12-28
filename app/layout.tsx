@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 import { BackToTop } from "@/components/layout/BackToTop";
 import { Footer } from "@/components/layout/Footer";
+import { getAccount } from "@/lib/accounts";
 import { Navbar } from "@/components/layout/Navbar";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { team } from "@/data/team";
@@ -114,7 +115,7 @@ const organizationJsonLd = {
   ],
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en-IN" data-scroll-behavior="smooth">
       <head>
@@ -146,7 +147,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </a>
         <div aria-hidden="true" id="page-start" />
         <SmoothScroll />
-        <Navbar />
+        <Navbar signedIn={!!(await getAccount())} />
         <main id="main-content">{children}</main>
         <Footer />
         <BackToTop />

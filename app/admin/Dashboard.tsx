@@ -3,13 +3,17 @@
 import { useActionState, useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import Link from "next/link";
 import {
-  ArrowRight, ArrowUpRight, ChevronRight, ClipboardCheck, Eye, EyeOff, House, LogOut, Pencil, Plus, Search, Trophy, Users, X,
+  ArrowRight, ArrowUpRight, CalendarDays, Inbox, ChevronRight, ClipboardCheck, Eye, EyeOff, House, LogOut, Pencil, Plus, Search, Trophy, Users, X,
 } from "lucide-react";
 import { getMemberPageHref } from "@/data/members";
 import type { SiteContent } from "@/lib/site";
 import type { Member } from "@/data/members";
 import type { Competition } from "@/data/competitions";
 import type { TeamEvent } from "@/lib/team-events";
+import { eventTypes, type CommunityEvent } from "@/lib/events";
+import type { MembershipRequest } from "@/lib/accounts";
+import { formatPlannedDate, formatPlannedTime } from "@/lib/utils";
+import { RequestRow } from "./RequestRow";
 import { publish, signIn, signOut } from "./actions";
 
 export function Login({ setupMessage }: { setupMessage: string }) {
@@ -19,7 +23,7 @@ export function Login({ setupMessage }: { setupMessage: string }) {
     <section className="admin-login">
       <div>
         <h1>Team admin<span>.</span></h1>
-        <p>Sign in to update the roster, competition results and homepage.</p>
+        <p>Manage the roster, results, events and membership requests.</p>
         {!setupMessage ? (
           <form action={action}>
             <label htmlFor="admin-password">Admin password</label>
@@ -56,17 +60,25 @@ export function Login({ setupMessage }: { setupMessage: string }) {
   );
 }
 
-const sections = ["Players", "Results", "Participation", "Homepage"] as const;
-const sectionIcons = { Players: Users, Results: Trophy, Participation: ClipboardCheck, Homepage: House };
+const sections = ["Players", "Results", "Participation", "Events", "Requests", "Homepage"] as const;
+const sectionIcons = {
+  Players: Users, Results: Trophy, Participation: ClipboardCheck,
+  Events: CalendarDays, Requests: Inbox, Homepage: House,
+};
+const heading = {
+  Players: "Team roster", Results: "Competition results", Participation: "CTF participation",
+  Events: "Community events", Requests: "Membership requests", Homepage: "Homepage",
+};
+const editLabel = { Players: "Add player", Results: "Add result", Events: "Add event", Homepage: "Edit text" };
 type Section = typeof sections[number];
-type Editor = { section: Section; player?: Member; result?: Competition; event?: TeamEvent };
+type Editor = { section: Section; player?: Member; result?: Competition; event?: TeamEvent; listing?: CommunityEvent };
 
 interface DashboardProps {
   site: SiteContent;
   events: TeamEvent[];
 }
 
-export function Dashboard({ site, events }: DashboardProps) {
+export function Dashboard({ site, events, requests }: DashboardProps & { requests: MembershipRequest[] }) {
   const [section, setSection] = useState<Section>("Players");
   const [editing, setEditing] = useState<Editor | null>(null);
   const [notice, setNotice] = useState("");
@@ -74,14 +86,21 @@ export function Dashboard({ site, events }: DashboardProps) {
   const { players, results } = site;
   const isRoster = section === "Players";
   const participation = section === "Participation";
-  const heading = { Players: "Team roster", Results: "Competition results", Participation: "CTF participation", Homepage: "Homepage" };
-  const searchLabel = participation ? "Search CTFs" : isRoster ? "Search players" : "Search results";
+  const searchLabel = participation ? "Search CTFs" : "Search " + section.toLowerCase();
   const search = query.trim().toLowerCase();
   const matches = (...values: (string | number | null)[]) => values.join(" ").toLowerCase().includes(search);
   const visiblePlayers = players.filter(p => matches(p.username, p.name, p.specialization, p.profileUrl));
   const visibleResults = results.filter(r => matches(r.name, r.year, r.url, "#" + r.rank));
   const visibleEvents = events.filter(event => matches(event.name, event.detail, event.url));
-  const empty = (isRoster && !visiblePlayers.length) || (section === "Results" && !visibleResults.length)
+  const listings = site.events.filter(item => matches(item.name, item.type, item.url));
+  const applications = requests.filter(item => matches(item.email, item.handle, item.status, item.interests));
+  const counts = {
+    Players: players.length, Results: results.length, Events: site.events.length,
+    Requests: requests.filter(item => item.status === "pending").length,
+    Homepage: null, Participation: null,
+  };
+  const empty = (section === "Events" && !listings.length) || (section === "Requests" && !applications.length)
+    || (isRoster && !visiblePlayers.length) || (section === "Results" && !visibleResults.length)
     || (participation && !visibleEvents.length);
 
   function participationCount(slug: string) {
@@ -109,7 +128,7 @@ export function Dashboard({ site, events }: DashboardProps) {
       <nav aria-label="Manage content">
         {sections.map(item => {
           const Icon = sectionIcons[item];
-          const count = item === "Players" ? players.length : item === "Results" ? results.length : null;
+          const count = counts[item];
           return (
             <button key={item} aria-pressed={section === item} onClick={() => {
               setNotice("");
@@ -135,13 +154,25 @@ export function Dashboard({ site, events }: DashboardProps) {
             />
           </div>
         )}
-        {!participation && <button className="primary" onClick={() => open({ section })}>
+        {!participation && section !== "Requests" && <button className="primary" onClick={() => open({ section })}>
           {section === "Homepage" ? <Pencil size={16} /> : <Plus size={18} />}
-          {isRoster ? "Add player" : section === "Results" ? "Add result" : "Edit text"}
+          {editLabel[section]}
         </button>}
       </div>
       <p role="status">{notice}</p>
       <div className="admin-list" key={section}>
+        {section === "Requests" && applications.map(request => <RequestRow key={request.id} request={request} />)}
+        {section === "Events" && listings.map(listing => (
+          <div className="admin-row" key={listing.id}>
+            <a href={listing.url} target="_blank" rel="noreferrer" className="admin-name">
+              {listing.name} <ArrowUpRight size={14} aria-hidden />
+              <small>{listing.type} · {formatPlannedDate(listing.startsAt)} · <time className="whitespace-nowrap">{formatPlannedTime(listing.startsAt)}</time></small>
+            </a>
+            <button aria-label={"Edit " + listing.name} onClick={() => open({ section, listing })}>
+              <Pencil size={14} aria-hidden /> Edit
+            </button>
+          </div>
+        ))}
         {participation && visibleEvents.map((event, index) => {
           const assigned = site.participation[event.url];
           return (
@@ -210,7 +241,7 @@ export function Dashboard({ site, events }: DashboardProps) {
                 <p>No {participation ? "competitions" : section.toLowerCase()} match your search.</p>
                 <button onClick={() => setQuery("")}>Clear search</button>
               </>
-            ) : <p>No {participation ? "competitions" : section.toLowerCase()} published yet.</p>}
+            ) : section === "Requests" ? <p>No membership requests yet.</p> : <p>No {participation ? "competitions" : section.toLowerCase()} published yet.</p>}
           </div>
         )}
       </div>
@@ -231,15 +262,15 @@ function EditDialog({ editor, site, events, close }: DashboardProps & {
   const [removing, setRemoving] = useState(false);
   const [error, setError] = useState("");
   const [saving, startSaving] = useTransition();
-  const { section, player, result, event } = editor;
+  const { section, player, result, event, listing } = editor;
   const participation = section === "Participation";
-  const original = player?.slug ?? result?.id ?? event?.url;
+  const original = player?.slug ?? result?.id ?? event?.url ?? listing?.id;
   const [selected, setSelected] = useState(() => {
     if (!participation) return new Set<string>();
     if (event) return new Set(site.participation[event.url]?.players);
     return new Set(events.filter(item => site.participation[item.url]?.players.includes(player!.slug)).map(item => item.url));
   });
-  const label = section === "Players" ? "player" : "result";
+  const label = section === "Players" ? "player" : section === "Events" ? "event" : "result";
   const heading = participation ? "CTF participation" : section === "Homepage" ? "Edit homepage" : (original ? "Edit " : "Add ") + label;
 
   useEffect(() => {
@@ -281,7 +312,7 @@ function EditDialog({ editor, site, events, close }: DashboardProps & {
         </div>
         {removing && (
           <p>
-            This will remove {player?.username ?? result?.name} from the public site.
+            This will remove {player?.username ?? result?.name ?? listing?.name} from the public site.
             {player && " Their participation and points will also be removed."}
             {result && site.participation[result.url] && !site.participation[result.url].startsAt &&
               " This will also remove the participant list for this result."}
@@ -312,6 +343,19 @@ function EditDialog({ editor, site, events, close }: DashboardProps & {
             <label>Display name (optional)<input name="name" defaultValue={player?.name ?? ""} maxLength={60} /></label>
             <label>Specialty (optional)<input name="specialization" defaultValue={player?.specialization ?? ""} maxLength={60} /></label>
             <label>Bio (optional)<textarea name="bio" defaultValue={player?.bio ?? ""} maxLength={500} rows={4} /></label>
+          </>}
+          {section === "Events" && <>
+            <label>Event name<input name="name" defaultValue={listing?.name} maxLength={100} required /></label>
+            <label>Event type
+              <select name="type" defaultValue={listing?.type} required>
+                {eventTypes.map(type => <option key={type}>{type}</option>)}
+              </select>
+            </label>
+            <label>Start date and time (IST)
+              <input type="datetime-local" name="startsAt" defaultValue={listing?.startsAt.slice(0, 16)} required />
+            </label>
+            <label>Redirect URL<input type="url" name="url" defaultValue={listing?.url} placeholder="https://" maxLength={2048} required /></label>
+            <label>Description<textarea name="description" defaultValue={listing?.description} maxLength={2000} rows={4} required /></label>
           </>}
           {section === "Results" && <>
             <label>Competition<input name="name" defaultValue={result?.name} required maxLength={100} /></label>

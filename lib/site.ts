@@ -2,6 +2,7 @@ import "server-only";
 import { sql, storageConfigured } from "@/lib/storage";
 import { members, type Member } from "@/data/members";
 import { competitions, competitionMeta, type Competition } from "@/data/competitions";
+import type { CommunityEvent } from "./events";
 import { team } from "@/data/team";
 
 export interface Participation {
@@ -13,6 +14,7 @@ export interface Participation {
 }
 
 export interface SiteContent {
+  events: CommunityEvent[];
   players: Member[];
   results: Competition[];
   // CTFtime event URL links a planned competition to its eventual result.
@@ -25,8 +27,9 @@ export interface SiteContent {
 
 export async function getSite(): Promise<SiteContent> {
   const [row] = storageConfigured ? await sql`SELECT body FROM content WHERE id = 1` : [];
-  if (row) return { participation: {}, ...JSON.parse(String(row.body)) };
+  if (row) return { events: [], participation: {}, ...JSON.parse(String(row.body)) };
   return {
+    events: [],
     players: [...members],
     results: [...competitions],
     participation: {},

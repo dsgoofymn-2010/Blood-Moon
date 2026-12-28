@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
-import { ArrowUpRight, LockKeyhole, Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import { team } from "@/data/team";
 import { Logo } from "@/components/layout/Logo";
 import { SmartLink } from "@/components/ui/SmartLink";
@@ -21,6 +21,7 @@ const NAV_ITEMS: NavItem[] = [
   { key: "members", label: "Players", href: "/#members" },
   { key: "achievements", label: "Results", href: "/achievements" },
   { key: "writeups", label: "Writeups", href: "/writeups" },
+  { key: "events", label: "Events", href: "/events" },
   { key: "upcoming", label: "Calendar", href: "/#upcoming" },
 ];
 
@@ -42,7 +43,8 @@ const itemVariants = {
   },
 };
 
-export function Navbar() {
+export function Navbar({ signedIn }: { signedIn: boolean }) {
+  const accountLabel = signedIn ? "My account" : "Log in / Sign up";
   const pathname = usePathname();
   const isHome = pathname === "/";
   const [scrolled, setScrolled] = useState(false);
@@ -151,7 +153,7 @@ export function Navbar() {
       ? "writeups"
       : pathname.startsWith("/members")
         ? "members"
-        : "";
+        : pathname === "/events" ? "events" : "";
   const activeKey = isHome ? activeSection : routeKey;
   const solid = scrolled || !isHome || menuOpen;
 
@@ -173,10 +175,10 @@ export function Navbar() {
         className="nav-shell fixed inset-x-0 top-0 z-50 border-b border-transparent"
         data-scrolled={solid}
       >
-        <div className="container-shell flex h-[var(--nav-height)] items-center justify-between gap-4">
+        <div className="container-shell flex h-[var(--nav-height)] items-center justify-between gap-2">
           <Logo />
 
-          <nav aria-label="Primary" className="hidden items-center gap-5 lg:flex xl:gap-9">
+          <nav aria-label="Primary" className="hidden items-center gap-3 lg:flex xl:gap-7">
             {NAV_ITEMS.map((item) => {
               const isActive = item.key === activeKey;
               return (
@@ -197,8 +199,8 @@ export function Navbar() {
             <a href={team.ctftime.profileUrl} target="_blank" rel="noreferrer" className="nav-ctf">
               CTFtime <ArrowUpRight size={16} aria-hidden />
             </a>
-            <Link href="/admin" className="nav-admin" aria-current={pathname === "/admin" ? "page" : undefined}>
-              <LockKeyhole size={15} aria-hidden />Admin
+            <Link href="/account" className="nav-account" aria-current={pathname === "/account" ? "page" : undefined}>
+              {accountLabel}
             </Link>
             <button
               ref={menuButtonRef}
@@ -272,8 +274,8 @@ export function Navbar() {
               </motion.nav>
               <div className="mobile-tools">
                 <a href={team.ctftime.profileUrl} target="_blank" rel="noreferrer">CTFtime <ArrowUpRight size={17} /></a>
-                <Link href="/admin" onClick={() => setMenuOpen(false)}>
-                  <LockKeyhole size={16} aria-hidden /> Team admin
+                <Link href="/account" onClick={() => setMenuOpen(false)}>
+                  {accountLabel}
                 </Link>
               </div>
             </div>

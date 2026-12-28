@@ -4,6 +4,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getMemberBySlug, getMemberByUsername, type Member } from "@/data/members";
 import { endSession, isAdmin, startSession } from "@/lib/admin";
+import { sql } from "@/lib/storage";
+import { eventTypes } from "@/lib/events";
+import { safeExternalUrl } from "@/lib/utils";
 import { updateParticipation } from "./participation";
 import { getSite, saveSite, type SiteContent } from "@/lib/site";
 
@@ -132,6 +135,50 @@ function updateResult(site: SiteContent, form: FormData) {
   if (participation[url]) participation[url].name = name;
 }
 
+export async function reviewRequest(_: string, form: FormData) {
+  if (!(await isAdmin())) return "Session expired. Reload to sign in again.";
+  const decision = form.get("decision");
+  if (decision !== "approved" && decision !== "declined") return "Choose a decision.";
+  const [updated] = await sql`
+    UPDATE membership_requests SET status = ${decision}
+    WHERE id = ${field(form, "id")} AND status = 'pending' RETURNING id
+  `;
+  if (!updated) return "This request has already changed. Reload to see its status.";
+  revalidatePath("/admin");
+  revalidatePath("/account");
+  return "";
+}
+
+function updateEvent({ events }: SiteContent, form: FormData) {
+  const id = field(form, "original");
+  const index = events.findIndex(event => event.id === id);
+  if (id && index < 0) return "This event no longer exists.";
+  if (form.get("remove")) {
+    if (index < 0) return "Select an event to remove.";
+    events.splice(index, 1);
+    return;
+  }
+  const name = field(form, "name");
+  const description = field(form, "description");
+  const type = eventTypes.find(value => value === form.get("type"));
+  const url = safeExternalUrl(field(form, "url"));
+  const time = field(form, "startsAt");
+  if (!type || !name || name.length > 100 || !description || description.length > 2000) {
+    return "Choose a type and enter a name (up to 100 characters) and description (up to 2,000).";
+  }
+  if (!url || url.length > 2048 || new URL(url).username || new URL(url).password) {
+    return "Enter a valid HTTP or HTTPS event link without credentials.";
+  }
+  const date = new Date(time + ":00Z");
+  if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(time) || !Number.isFinite(date.valueOf()) ||
+      date.toISOString().slice(0, 16) !== time) return "Enter a valid event date and time in IST.";
+
+  const event = { id: id || crypto.randomUUID(), name, type, description, url, startsAt: time + ":00+05:30" };
+  if (index < 0) events.push(event);
+  else events[index] = event;
+  events.sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+}
+
 export async function publish(form: FormData) {
   if (!(await isAdmin())) return "Session expired. Reload to sign in again.";
   const site = await getSite();
@@ -141,6 +188,8 @@ export async function publish(form: FormData) {
   let error;
   if (section === "Players") {
     error = updatePlayer(site, form);
+  } else if (section === "Events") {
+    error = updateEvent(site, form);
   } else if (section === "Results") {
     error = updateResult(site, form);
     site.updated = new Date().toISOString().slice(0, 10);
