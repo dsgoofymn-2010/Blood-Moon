@@ -101,17 +101,7 @@
 .admin-login summary:hover { color: white; }
 .admin-login details p { font-size: .93rem; }
 .admin-login code { color: #eee; font-size: .86rem; }
-.password-field { position: relative; margin-top: .5rem; }
-.admin .password-field input { background: #121212; min-height: 3.2rem; padding-right: 3.3rem; }
-.admin .password-field button {
-  position: absolute;
-  right: 3px;
-  top: 50%;
-  transform: translateY(-50%);
-  background: transparent;
-  color: #bababa;
-}
-.admin .password-field button:hover { color: white; }
+.admin-login #admin-password { padding-right: 3.5rem; }
 .admin dialog {
   margin: auto;
   background: #151515;

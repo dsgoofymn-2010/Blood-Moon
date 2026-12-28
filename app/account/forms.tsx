@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { ArrowRight } from "lucide-react";
+import { AdminPasswordForm } from "../admin/AdminPasswordForm";
 import { applyForMembership, login } from "./actions";
 
 function GoogleButton({ enabled }: { enabled: boolean }) {
@@ -20,20 +21,35 @@ function GoogleButton({ enabled }: { enabled: boolean }) {
   );
 }
 
-export function GoogleLogin({ enabled }: { enabled: boolean }) {
-  const [member, setMember] = useState(false);
+const modes = ["Player", "Member", "Admin"] as const;
+
+export function AccountLogin({ enabled, children }: { enabled: boolean; children: React.ReactNode }) {
+  const [mode, setMode] = useState<typeof modes[number]>("Player");
   return (
-    <form action={login}>
+    <>
       <fieldset className="account-modes">
         <legend className="sr-only">Log in as</legend>
-        <label><input type="radio" name="mode" value="player" checked={!member} onChange={() => setMember(false)} />Player</label>
-        <label><input type="radio" name="mode" value="member" checked={member} onChange={() => setMember(true)} />Member</label>
+        {modes.map(option => (
+          <label key={option}>
+            <input type="radio" name="role" value={option} checked={mode === option}
+              onChange={() => setMode(option)} />
+            {option}
+          </label>
+        ))}
       </fieldset>
-      <p aria-live="polite">{member
-        ? "Use the Google account approved for your Blood Moon membership."
-        : "Open to everyone. Sign in or create a player account to apply for Blood Moon membership."}</p>
-      <GoogleButton enabled={enabled} />
-    </form>
+      {mode === "Admin" ? (
+        <AdminPasswordForm />
+      ) : (
+        <form action={login}>
+          <input type="hidden" name="mode" value={mode.toLowerCase()} />
+          <p aria-live="polite">{mode === "Member"
+            ? "Use the Google account approved for your Blood Moon membership."
+            : "Open to everyone. Sign in or create a player account to apply for Blood Moon membership."}</p>
+          <GoogleButton enabled={enabled} />
+          {children}
+        </form>
+      )}
+    </>
   );
 }
 

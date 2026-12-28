@@ -54,3 +54,8 @@
   .account-modes { margin-top: 1rem; }
   .account-page:has(.membership-form)::after { display: none; }
 }
+
+@media (max-width: 460px) {
+  .account-modes { gap: .5rem; justify-content: space-between; }
+  .account-modes label { gap: .35rem; font-size: 1rem; }
+}

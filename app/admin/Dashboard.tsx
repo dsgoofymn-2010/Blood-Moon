@@ -1,9 +1,9 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, useTransition, type FormEvent } from "react";
+import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import Link from "next/link";
 import {
-  ArrowRight, ArrowUpRight, CalendarDays, Inbox, ChevronRight, ClipboardCheck, Eye, EyeOff, House, LogOut, Pencil, Plus, Search, Trophy, Users, X,
+  ArrowUpRight, CalendarDays, Inbox, ChevronRight, ClipboardCheck, House, LogOut, Pencil, Plus, Search, Trophy, Users, X,
 } from "lucide-react";
 import { getMemberPageHref } from "@/data/members";
 import type { SiteContent } from "@/lib/site";
@@ -14,46 +14,25 @@ import { eventTypes, type CommunityEvent } from "@/lib/events";
 import type { MembershipRequest } from "@/lib/accounts";
 import { formatPlannedDate, formatPlannedTime } from "@/lib/utils";
 import { RequestRow } from "./RequestRow";
-import { publish, signIn, signOut } from "./actions";
+import { AdminPasswordForm } from "./AdminPasswordForm";
+import { publish, signOut } from "./actions";
 
 export function Login({ setupMessage }: { setupMessage: string }) {
-  const [showPassword, setShowPassword] = useState(false);
-  const [error, action, pending] = useActionState(signIn, "");
   return (
     <section className="admin-login">
       <div>
         <h1>Team admin<span>.</span></h1>
         <p>Manage the roster, results, events and membership requests.</p>
         {!setupMessage ? (
-          <form action={action}>
-            <label htmlFor="admin-password">Admin password</label>
-            <div className="password-field">
-              <input
-                id="admin-password"
-                name="password"
-                type={showPassword ? "text" : "password"}
-                autoComplete="current-password"
-                required
-              />
-              <button
-                type="button"
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                onClick={() => setShowPassword(!showPassword)}
-              >
-                {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
-              </button>
-            </div>
-            {error && <p role="alert">{error}</p>}
-            <button className="primary" disabled={pending}>
-              {pending ? "Signing in…" : "Sign in"} <ArrowRight size={17} aria-hidden />
-            </button>
+          <>
+            <AdminPasswordForm />
             {process.env.NODE_ENV === "development" && (
               <details>
                 <summary>Where do I find the password?</summary>
                 <p>Open <code>.env.local</code> in the Blood-Moon project and copy the value after <code>ADMIN_PASSWORD=</code>.</p>
               </details>
             )}
-          </form>
+          </>
         ) : <p role="status">{setupMessage}</p>}
       </div>
     </section>

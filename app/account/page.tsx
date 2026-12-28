@@ -4,7 +4,7 @@ import { ArrowRight, LogOut } from "lucide-react";
 import { getAccount } from "@/lib/accounts";
 import { googleEnabled } from "@/lib/google";
 import { logout } from "./actions";
-import { GoogleLogin, MembershipForm } from "./forms";
+import { AccountLogin, MembershipForm } from "./forms";
 import "./account.css";
 
 export const metadata: Metadata = {
@@ -41,15 +41,19 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
                 <MembershipForm />
               </>
             )}
-            <Link className="link-arrow mt-8" href="/events">Browse events <ArrowRight size={16} aria-hidden /></Link>
+            <div className="mt-8 flex flex-wrap gap-x-6">
+              <Link className="link-arrow" href="/events">Browse events <ArrowRight size={16} aria-hidden /></Link>
+              <Link className="link-arrow" href="/admin">Admin login <ArrowRight size={16} aria-hidden /></Link>
+            </div>
           </>
         ) : (
           <>
             <h1 className="section-title">Log in <span className="text-crimson">/</span> Sign up</h1>
-            <GoogleLogin enabled={googleEnabled} />
-            {error === "member" && <p role="alert">This Google account doesn’t have member access. Log in as a Player to apply or check your request.</p>}
-            {error === "login" && <p role="alert">Google sign-in didn’t finish. Please try again with a verified account.</p>}
-            {!googleEnabled && <p role="status">Google sign-in isn’t configured yet.{process.env.NODE_ENV === "development" && " See the Google sign-in setup in README.md."}</p>}
+            <AccountLogin enabled={googleEnabled}>
+              {error === "member" && <p role="alert">This Google account doesn’t have member access. Log in as a Player to apply or check your request.</p>}
+              {error === "login" && <p role="alert">Google sign-in didn’t finish. Please try again with a verified account.</p>}
+              {!googleEnabled && <p role="status">Google sign-in isn’t configured yet.{process.env.NODE_ENV === "development" && " See the Google sign-in setup in README.md."}</p>}
+            </AccountLogin>
           </>
         )}
       </div>
