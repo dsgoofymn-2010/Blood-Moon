@@ -28,7 +28,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             </div>
             {member ? (
               <p role="status">Your membership is active. You can now use the Member login with this Google account.</p>
-            ) : account.status === "pending" ? (
+            ) : account.status === "pending" && !account.needsProfile ? (
               <>
                 <h2>Request pending</h2>
                 <p role="status">The team received your application. Check back here for a decision.</p>
@@ -37,7 +37,8 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
               <>
                 <h2>Become a member</h2>
                 {account.status === "declined" && <p role="status">Your last request was declined. You can apply again below.</p>}
-                <p>The team will review your answers and Google email privately.</p>
+                {account.needsProfile && <p role="status">Complete your public profile so the team can review your earlier request.</p>}
+                <p>Once approved, your profile and links will appear on the Players list. Your email and reason for joining stay private.</p>
                 <MembershipForm />
               </>
             )}

@@ -2,9 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getMemberBySlug, getMemberByUsername, type Member } from "@/data/members";
+import { getMemberBySlug, type Member } from "@/data/members";
 import { endSession, isAdmin, startSession } from "@/lib/admin";
 import { sql } from "@/lib/storage";
+import { profileConflict, readProfile } from "@/lib/player-profile";
 import { eventTypes } from "@/lib/events";
 import { safeExternalUrl } from "@/lib/utils";
 import { updateParticipation } from "./participation";
@@ -40,45 +41,12 @@ function updatePlayer(site: SiteContent, form: FormData) {
     return;
   }
 
-  const username = field(form, "username");
-  const slug = username.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  const profileUrl = field(form, "profileUrl").replace(/\/$/, "");
-  const name = field(form, "name");
-  const specialization = field(form, "specialization");
-  const bio = field(form, "bio");
-  const linkedin = field(form, "linkedin").split(/[?#]/)[0].replace(/\/$/, "");
-  const tryhackme = field(form, "tryhackme").split(/[?#]/)[0].replace(/\/$/, "");
-  if (linkedin && !/^https:\/\/(?:(?:www|[a-z]{2})\.)?linkedin\.com\/in\/[a-z0-9_%.-]+$/i.test(linkedin)) {
-    return "Enter a LinkedIn profile like https://www.linkedin.com/in/username.";
-  }
-  if (tryhackme && !/^https:\/\/(?:www\.)?tryhackme\.com\/(?:r\/)?p\/[a-z0-9_.-]+$/i.test(tryhackme)) {
-    return "Enter a TryHackMe profile like https://tryhackme.com/p/username.";
-  }
-
-  if (!slug || !/^[\w.-]{1,32}$/.test(username)) {
-    return "Use up to 32 letters, digits, dots, underscores or hyphens, including a letter or digit.";
-  }
-  if (!/^https:\/\/ctftime\.org\/user\/[1-9]\d{0,11}$/.test(profileUrl)) {
-    return "Enter a profile like https://ctftime.org/user/123.";
-  }
-  if (name.length > 60 || specialization.length > 60 || bio.length > 500) {
-    return "Keep names and specialties within 60 characters and bios within 500.";
-  }
-  const others = players.filter(player => player !== current);
-  if (getMemberByUsername(username, others) || others.some(player =>
-    player.slug === slug || player.profileUrl === profileUrl
-  )) return "This handle or CTFtime profile is already in use.";
-
-  const player: Member = {
-    github: null, website: null, joinedLabel: null,
-    ...current,
-    username, slug, profileUrl,
-    linkedin: linkedin || null,
-    tryhackme: tryhackme || null,
-    name: name || null,
-    specialization: specialization || null,
-    bio: bio || null,
-  };
+  const profile = readProfile(form);
+  if (typeof profile === "string") return profile;
+  const conflict = profileConflict(profile, players.filter(player => player !== current));
+  if (conflict) return conflict;
+  const player: Member = { ...profile, joinedLabel: current?.joinedLabel ?? null };
+  const { slug } = player;
   if (current) {
     players[players.indexOf(current)] = player;
     if (slug !== original) {
@@ -139,11 +107,30 @@ export async function reviewRequest(_: string, form: FormData) {
   if (!(await isAdmin())) return "Session expired. Reload to sign in again.";
   const decision = form.get("decision");
   if (decision !== "approved" && decision !== "declined") return "Choose a decision.";
-  const [updated] = await sql`
-    UPDATE membership_requests SET status = ${decision}
-    WHERE id = ${field(form, "id")} AND status = 'pending' RETURNING id
-  `;
-  if (!updated) return "This request has already changed. Reload to see its status.";
+  const id = field(form, "id");
+  const stale = "This request has already changed. Reload to see its status.";
+  if (decision === "approved") {
+    // A new submission gets a fresh ID. Only publish the server-validated snapshot the admin reviewed.
+    const [request] = await sql`
+      SELECT profile FROM membership_requests WHERE id = ${id} AND status = 'pending'
+    `;
+    if (!request) return stale;
+    if (!request.profile) return "The applicant must complete their public profile before approval.";
+    const player: Member = JSON.parse(String(request.profile));
+    const site = await getSite();
+    const conflict = profileConflict(player, site.players);
+    if (conflict) return conflict + " Check Players before deciding this request.";
+    site.players.push(player);
+    if (!await saveSite(site, id)) return "The roster or request changed. Reload before approving.";
+    revalidatePath("/", "layout");
+    revalidatePath("/sitemap.xml");
+  } else {
+    const [updated] = await sql`
+      UPDATE membership_requests SET status = 'declined'
+      WHERE id = ${id} AND status = 'pending' RETURNING id
+    `;
+    if (!updated) return stale;
+  }
   revalidatePath("/admin");
   revalidatePath("/account");
   return "";

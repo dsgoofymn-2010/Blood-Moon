@@ -14,6 +14,7 @@ import { eventTypes, type CommunityEvent } from "@/lib/events";
 import type { MembershipRequest } from "@/lib/accounts";
 import { formatPlannedDate, formatPlannedTime } from "@/lib/utils";
 import { RequestRow } from "./RequestRow";
+import { PlayerBio, PlayerIdentity, PlayerLinkFields } from "@/components/PlayerFields";
 import { AdminPasswordForm } from "./AdminPasswordForm";
 import { publish, signOut } from "./actions";
 
@@ -311,17 +312,10 @@ function EditDialog({ editor, site, events, close }: DashboardProps & {
             />
           )}
           {section === "Players" && <>
-            <label>Username<input name="username" defaultValue={player?.username} required maxLength={32} /></label>
-            <label>CTFtime profile URL<input type="url" name="profileUrl" defaultValue={player?.profileUrl} placeholder="https://ctftime.org/user/…" required /></label>
-            <label>TryHackMe profile URL (optional)
-              <input type="url" name="tryhackme" defaultValue={player?.tryhackme ?? ""} placeholder="https://tryhackme.com/p/username" maxLength={512} />
-            </label>
-            <label>LinkedIn profile URL (optional)
-              <input type="url" name="linkedin" defaultValue={player?.linkedin ?? ""} placeholder="https://www.linkedin.com/in/username" maxLength={512} />
-            </label>
-            <label>Display name (optional)<input name="name" defaultValue={player?.name ?? ""} maxLength={60} /></label>
-            <label>Specialty (optional)<input name="specialization" defaultValue={player?.specialization ?? ""} maxLength={60} /></label>
-            <label>Bio (optional)<textarea name="bio" defaultValue={player?.bio ?? ""} maxLength={500} rows={4} /></label>
+            <PlayerIdentity player={player} />
+            <label>Specialty (optional)<input name="specialization" defaultValue={player?.specialization ?? ""} maxLength={160} /></label>
+            <PlayerBio player={player} />
+            <PlayerLinkFields player={player} />
           </>}
           {section === "Events" && <>
             <label>Event name<input name="name" defaultValue={listing?.name} maxLength={100} required /></label>

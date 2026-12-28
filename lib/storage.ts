@@ -36,6 +36,7 @@ async function initialize() {
       // Serialize first-run setup across simultaneous function cold starts.
       await tx`SELECT pg_advisory_xact_lock(74120416)`;
       for (const statement of schema) await tx.unsafe(statement);
+      await tx`ALTER TABLE membership_requests ADD COLUMN IF NOT EXISTS profile TEXT`;
     });
     return;
   }
@@ -46,17 +47,66 @@ async function initialize() {
   const directory = join(process.cwd(), ".local");
   mkdirSync(directory, { recursive: true });
   local = new DatabaseSync(join(directory, "site.sqlite"), { timeout: 5000 });
-  for (const statement of schema) local.exec(statement);
+  local.exec("BEGIN IMMEDIATE");
+  try {
+    for (const statement of schema) local.exec(statement);
+    if (!local.prepare("PRAGMA table_info(membership_requests)").all().some(column => column.name === "profile")) {
+      local.exec("ALTER TABLE membership_requests ADD COLUMN profile TEXT");
+    }
+    local.exec("COMMIT");
+  } catch (error) {
+    local.exec("ROLLBACK");
+    throw error;
+  }
 }
 
-// Both drivers bind values separately from the SQL text.
-export async function sql(parts: TemplateStringsArray, ...values: (string | number)[]) {
+async function ensureReady() {
   ready ??= initialize().catch(error => {
     ready = undefined;
     throw error;
   });
   await ready;
+}
+
+export async function sql(parts: TemplateStringsArray, ...values: (string | number)[]) {
+  await ensureReady();
   if (pool) return pool(parts, ...values);
   if (!local) throw new Error("Storage unavailable");
   return local.prepare(parts.join("?")).all(...values);
+}
+
+export function statement(parts: TemplateStringsArray, ...values: (string | number)[]) {
+  return { parts, values };
+}
+
+// Each conditional write must return one row. Roll back the entire batch on a stale revision or decision.
+export async function writeTogether(writes: ReturnType<typeof statement>[]) {
+  await ensureReady();
+  const conflict = new Error("Stale write");
+  try {
+    if (pool) {
+      await pool.begin(async tx => {
+        for (const { parts, values } of writes) {
+          if ((await tx(parts, ...values)).length !== 1) throw conflict;
+        }
+      });
+    } else {
+      if (!local) throw new Error("Storage unavailable");
+      // No awaits while the shared SQLite connection holds the transaction.
+      local.exec("BEGIN IMMEDIATE");
+      try {
+        for (const { parts, values } of writes) {
+          if (local.prepare(parts.join("?")).all(...values).length !== 1) throw conflict;
+        }
+        local.exec("COMMIT");
+      } catch (error) {
+        local.exec("ROLLBACK");
+        throw error;
+      }
+    }
+    return true;
+  } catch (error) {
+    if (error === conflict) return false;
+    throw error;
+  }
 }

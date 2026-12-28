@@ -85,7 +85,7 @@ Every social link is **hidden everywhere** while its variable is empty or unset.
 3. Save `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env.local` and the deployment environment. Keep the secret out of Git. The callback defaults to `http://localhost:3000` during development and uses `NEXT_PUBLIC_SITE_URL` in production. If the browser uses another origin, set `GOOGLE_AUTH_ORIGIN` to that origin and register its callback too.
 4. Restart the server or redeploy. Open `/account` on the registered host and choose **Player** to create an account. Google sign-in stays disabled until credentials and storage are configured.
 
-Player accounts can submit a handle, interests and reason for joining. **Requests** in `/admin` shows the verified email and application, with pending requests first. Approval enables **Member** login for that Google account. Refresh `/account` to see the decision. Declined players can reapply. Approval keeps the application private and leaves the public roster under **Players** unchanged. The dashboard has its own password and session.
+Players submit a CTFtime username and profile URL, CTF categories, optional display name, bio and links, and a private reason for joining. **Requests** in `/admin` shows the application and verified email. **Approve and publish** grants Member access and adds the public profile to **Players** in one transaction. The email and motivation stay private. Older pending applicants can complete their profile on `/account`. Declined applicants can reapply. Admins can still add or edit players manually in **Players**.
 
 ## Editing team data
 

@@ -26,6 +26,8 @@ export function PlayerLinks({ player }: { player: Member }) {
     { name: "CTFtime", href: player.profileUrl },
     { name: "TryHackMe", href: player.tryhackme },
     { name: "LinkedIn", href: player.linkedin },
+    { name: "GitHub", href: player.github },
+    { name: "Website", href: player.website },
   ];
   return (
     <div className="profile-links">

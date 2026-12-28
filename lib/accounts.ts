@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
+import type { Member } from "@/data/members";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { sql, storageConfigured } from "./storage";
@@ -11,6 +12,7 @@ export interface MembershipRequest {
   id: string;
   email: string;
   handle: string;
+  profile: Member | null;
   interests: string;
   motivation: string;
   submitted: string;
@@ -26,7 +28,7 @@ export const getAccount = cache(async () => {
   const token = (await cookies()).get(sessionCookie)?.value;
   if (!token || !storageConfigured) return null;
   const [row] = await sql`
-    SELECT a.google_id, a.email, r.status FROM account_sessions s
+    SELECT a.google_id, a.email, r.status, r.profile IS NOT NULL AS complete FROM account_sessions s
     JOIN accounts a ON a.google_id = s.google_id
     LEFT JOIN membership_requests r ON r.google_id = a.google_id
     WHERE s.digest = ${digest(token)} AND s.expires > ${Date.now()}
@@ -36,6 +38,7 @@ export const getAccount = cache(async () => {
     id: String(row.google_id),
     email: String(row.email),
     status: row.status as MembershipRequest["status"] | null,
+    needsProfile: row.status === "pending" && !row.complete,
   };
 });
 
@@ -71,12 +74,13 @@ export async function endAccountSession() {
 
 export async function listRequests(): Promise<MembershipRequest[]> {
   const rows = await sql`
-    SELECT r.id, a.email, r.handle, r.interests, r.motivation, r.submitted, r.status
+    SELECT r.id, a.email, r.handle, r.profile, r.interests, r.motivation, r.submitted, r.status
     FROM membership_requests r JOIN accounts a ON a.google_id = r.google_id
     ORDER BY CASE WHEN r.status = 'pending' THEN 0 ELSE 1 END, r.submitted DESC
   `;
   return rows.map(row => ({
     id: String(row.id), email: String(row.email), handle: String(row.handle),
+    profile: row.profile ? JSON.parse(String(row.profile)) : null,
     interests: String(row.interests), motivation: String(row.motivation),
     submitted: String(row.submitted), status: row.status as MembershipRequest["status"],
   }));

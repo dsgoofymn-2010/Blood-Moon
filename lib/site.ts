@@ -1,5 +1,5 @@
 import "server-only";
-import { sql, storageConfigured } from "@/lib/storage";
+import { sql, statement, storageConfigured, writeTogether } from "@/lib/storage";
 import { members, type Member } from "@/data/members";
 import { competitions, competitionMeta, type Competition } from "@/data/competitions";
 import type { CommunityEvent } from "./events";
@@ -40,14 +40,19 @@ export async function getSite(): Promise<SiteContent> {
   };
 }
 
-export async function saveSite(site: SiteContent) {
+export async function saveSite(site: SiteContent, approvalId?: string) {
   // Compare and publish in one statement so a stale editor cannot replace newer changes.
   const next = { ...site, revision: site.revision + 1 };
-  const result = await sql`
+  const save = statement`
     INSERT INTO content (id, revision, body) VALUES (1, ${next.revision}, ${JSON.stringify(next)})
     ON CONFLICT(id) DO UPDATE SET revision = excluded.revision, body = excluded.body
     WHERE content.revision = ${site.revision}
     RETURNING revision
   `;
-  return result.length === 1;
+  if (!approvalId) return (await sql(save.parts, ...save.values)).length === 1;
+  const approve = statement`
+    UPDATE membership_requests SET status = 'approved'
+    WHERE id = ${approvalId} AND status = 'pending' AND profile IS NOT NULL RETURNING id
+  `;
+  return writeTogether([approve, save]);
 }

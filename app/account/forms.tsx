@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState, useTransition, type FormEvent } from "react";
 import { useFormStatus } from "react-dom";
 import { ArrowRight } from "lucide-react";
 import { WRITEUP_CATEGORIES, type WriteupCategory } from "@/data/writeups";
+import { PlayerBio, PlayerIdentity, PlayerLinkFields } from "@/components/PlayerFields";
 import { AdminPasswordForm } from "../admin/AdminPasswordForm";
 import { applyForMembership, login } from "./actions";
 
@@ -55,32 +56,59 @@ export function AccountLogin({ enabled, children }: { enabled: boolean; children
 }
 
 export function MembershipForm() {
-  const [error, action, pending] = useActionState(applyForMembership, "");
+  const [error, setError] = useState("");
+  const [pending, startTransition] = useTransition();
   const [selected, setSelected] = useState<WriteupCategory[]>([]);
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    setError("");
+    startTransition(async () => {
+      try {
+        setError(await applyForMembership(data));
+      } catch {
+        setError("We couldn’t confirm your request. Refresh your account to check its status.");
+      }
+    });
+  }
+
   return (
-    <form className="membership-form" action={action}>
-      <label>Player handle<input name="handle" autoComplete="nickname" maxLength={40} required /></label>
-      <fieldset className="ctf-categories" disabled={pending}>
-        <legend>CTF categories <span>Choose one or more</span></legend>
-        <div>
-          {WRITEUP_CATEGORIES.map((category, index) => (
-            <label key={category}>
-              <input
-                type="checkbox"
-                name="interests"
-                value={category}
-                checked={selected.includes(category)}
-                required={index === 0 && !selected.length}
-                onChange={({ target }) => setSelected(target.checked
-                  ? [...selected, category]
-                  : selected.filter(item => item !== category))}
-              />
-              {category}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <label>Why do you want to join Blood Moon?<textarea name="motivation" rows={4} maxLength={1000} required /></label>
+    <form className="membership-form" method="post" onSubmit={submit}>
+      <div className="membership-columns">
+        <section>
+          <h3>Player profile</h3>
+          <PlayerIdentity />
+          <fieldset className="ctf-categories" disabled={pending}>
+            <legend>CTF categories <span>Choose one or more</span></legend>
+            <div>
+              {WRITEUP_CATEGORIES.map((category, index) => (
+                <label key={category}>
+                  <input
+                    type="checkbox"
+                    name="interests"
+                    value={category}
+                    checked={selected.includes(category)}
+                    required={index === 0 && !selected.length}
+                    onChange={({ target }) => setSelected(target.checked
+                      ? [...selected, category]
+                      : selected.filter(item => item !== category))}
+                  />
+                  {category}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <PlayerBio />
+        </section>
+        <section>
+          <h3>Profile links</h3>
+          <PlayerLinkFields />
+        </section>
+      </div>
+      <label>Why do you want to join Blood Moon? (private)
+        <textarea name="motivation" rows={3} maxLength={1000} required />
+      </label>
       {error && <p role="alert">{error}</p>}
       <button disabled={pending} className="btn btn--primary">
         {pending ? "Sending…" : "Request membership"} <ArrowRight size={17} aria-hidden />

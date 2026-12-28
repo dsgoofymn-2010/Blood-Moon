@@ -6,6 +6,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { callbackPath, flowCookie, googleClient, googleEnabled } from "@/lib/google";
 import { endAccountSession, getAccount } from "@/lib/accounts";
+import { getSite } from "@/lib/site";
+import { profileConflict, readProfile } from "@/lib/player-profile";
 import { sql } from "@/lib/storage";
 import { WRITEUP_CATEGORIES } from "@/data/writeups";
 
@@ -33,28 +35,34 @@ export async function logout() {
   redirect("/account");
 }
 
-export async function applyForMembership(_: string, form: FormData) {
+export async function applyForMembership(form: FormData) {
   const account = await getAccount();
   if (!account) redirect("/account");
-  const handle = String(form.get("handle") ?? "").trim();
   const choices = new Set(form.getAll("interests"));
   const categories = WRITEUP_CATEGORIES.filter(category => choices.has(category));
   if (!categories.length || categories.length !== choices.size) return "Choose at least one listed CTF category.";
   const interests = categories.join(", ");
+  const profile = readProfile(form, interests);
+  if (typeof profile === "string") return profile;
+  const conflict = profileConflict(profile, (await getSite()).players);
+  if (conflict) return conflict;
   const motivation = String(form.get("motivation") ?? "").trim();
-  if (!handle || handle.length > 40 || !motivation || motivation.length > 1000) {
-    return "Enter your handle and reason for joining within the character limits.";
+  if (!motivation || motivation.length > 1000) {
+    return "Tell us why you want to join in up to 1,000 characters.";
   }
 
   // A fresh request ID prevents a stale review from deciding a later application.
-  await sql`
-    INSERT INTO membership_requests (google_id, id, handle, interests, motivation, submitted, status)
-    VALUES (${account.id}, ${crypto.randomUUID()}, ${handle}, ${interests}, ${motivation}, ${new Date().toISOString()}, 'pending')
+  const [saved] = await sql`
+    INSERT INTO membership_requests (google_id, id, handle, interests, profile, motivation, submitted, status)
+    VALUES (${account.id}, ${crypto.randomUUID()}, ${profile.username}, ${interests}, ${JSON.stringify(profile)}, ${motivation}, ${new Date().toISOString()}, 'pending')
     ON CONFLICT(google_id) DO UPDATE SET id = excluded.id, handle = excluded.handle,
-      interests = excluded.interests, motivation = excluded.motivation,
+      profile = excluded.profile, interests = excluded.interests, motivation = excluded.motivation,
       submitted = excluded.submitted, status = 'pending'
     WHERE membership_requests.status = 'declined'
+       OR (membership_requests.status = 'pending' AND membership_requests.profile IS NULL)
+    RETURNING id
   `;
+  if (!saved) return "Your request has already changed. Refresh to see its current status.";
   revalidatePath("/admin");
   revalidatePath("/account");
   return "";
