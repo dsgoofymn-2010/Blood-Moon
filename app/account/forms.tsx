@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { ArrowRight } from "lucide-react";
+import { WRITEUP_CATEGORIES, type WriteupCategory } from "@/data/writeups";
 import { AdminPasswordForm } from "../admin/AdminPasswordForm";
 import { applyForMembership, login } from "./actions";
 
@@ -55,10 +56,30 @@ export function AccountLogin({ enabled, children }: { enabled: boolean; children
 
 export function MembershipForm() {
   const [error, action, pending] = useActionState(applyForMembership, "");
+  const [selected, setSelected] = useState<WriteupCategory[]>([]);
   return (
     <form className="membership-form" action={action}>
       <label>Player handle<input name="handle" autoComplete="nickname" maxLength={40} required /></label>
-      <label>Areas of interest<input name="interests" maxLength={160} required /></label>
+      <fieldset className="ctf-categories" disabled={pending}>
+        <legend>CTF categories <span>Choose one or more</span></legend>
+        <div>
+          {WRITEUP_CATEGORIES.map((category, index) => (
+            <label key={category}>
+              <input
+                type="checkbox"
+                name="interests"
+                value={category}
+                checked={selected.includes(category)}
+                required={index === 0 && !selected.length}
+                onChange={({ target }) => setSelected(target.checked
+                  ? [...selected, category]
+                  : selected.filter(item => item !== category))}
+              />
+              {category}
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <label>Why do you want to join Blood Moon?<textarea name="motivation" rows={4} maxLength={1000} required /></label>
       {error && <p role="alert">{error}</p>}
       <button disabled={pending} className="btn btn--primary">

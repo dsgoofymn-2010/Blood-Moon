@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { callbackPath, flowCookie, googleClient, googleEnabled } from "@/lib/google";
 import { endAccountSession, getAccount } from "@/lib/accounts";
 import { sql } from "@/lib/storage";
+import { WRITEUP_CATEGORIES } from "@/data/writeups";
 
 export async function login(form: FormData) {
   if (!googleEnabled || await getAccount()) redirect("/account");
@@ -36,10 +37,14 @@ export async function applyForMembership(_: string, form: FormData) {
   const account = await getAccount();
   if (!account) redirect("/account");
   const handle = String(form.get("handle") ?? "").trim();
-  const interests = String(form.get("interests") ?? "").trim();
+  const choices = new Set(form.getAll("interests"));
+  const categories = WRITEUP_CATEGORIES.filter(category => choices.has(category));
+  if (!categories.length || categories.length !== choices.size) return "Choose at least one listed CTF category.";
+  const interests = categories.join(", ");
   const motivation = String(form.get("motivation") ?? "").trim();
-  if (!handle || handle.length > 40 || !interests || interests.length > 160 ||
-      !motivation || motivation.length > 1000) return "Complete all three fields within the character limits.";
+  if (!handle || handle.length > 40 || !motivation || motivation.length > 1000) {
+    return "Enter your handle and reason for joining within the character limits.";
+  }
 
   // A fresh request ID prevents a stale review from deciding a later application.
   await sql`
