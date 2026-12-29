@@ -15,7 +15,7 @@ export function Members({ site }: { site: SiteContent }) {
     <section id="members" className="section-pad" aria-labelledby="roster-title">
       <div className="container-shell roster">
         <div className="roster-heading">
-          <h2 id="roster-title" className="section-title">Players <sup>{players.length}</sup></h2>
+          <h2 id="roster-title" className="section-title">Members <sup>{players.length}</sup></h2>
           <a href={team.ctftime.profileUrl} className="link-arrow" target="_blank" rel="noreferrer">
             Team on CTFtime <ArrowUpRight size={16} aria-hidden />
           </a>

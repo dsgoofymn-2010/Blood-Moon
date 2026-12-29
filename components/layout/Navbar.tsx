@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, UserRound, X } from "lucide-react";
 import { team } from "@/data/team";
 import { Logo } from "@/components/layout/Logo";
 import { SmartLink } from "@/components/ui/SmartLink";
@@ -18,7 +18,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { key: "home", label: "Home", href: "/#home" },
-  { key: "members", label: "Players", href: "/#members" },
+  { key: "members", label: "Members", href: "/#members" },
   { key: "achievements", label: "Results", href: "/achievements" },
   { key: "writeups", label: "Writeups", href: "/writeups" },
   { key: "events", label: "Events", href: "/events" },
@@ -43,8 +43,12 @@ const itemVariants = {
   },
 };
 
-export function Navbar({ signedIn }: { signedIn: boolean }) {
-  const accountLabel = signedIn ? "My account" : "Log in / Sign up";
+export function Navbar({ accountLabel, membership }: {
+  accountLabel: string;
+  membership: "apply" | "complete" | "pending" | null;
+}) {
+  const requestLabel = membership === "pending" ? "Request pending"
+    : membership === "complete" ? "Complete request" : "Request membership";
   const pathname = usePathname();
   const isHome = pathname === "/";
   const [scrolled, setScrolled] = useState(false);
@@ -195,12 +199,19 @@ export function Navbar({ signedIn }: { signedIn: boolean }) {
             })}
           </nav>
 
-          <div className="nav-actions">
+          <div className="nav-actions" data-player={!!membership}>
             <a href={team.ctftime.profileUrl} target="_blank" rel="noreferrer" className="nav-ctf">
               CTFtime <ArrowUpRight size={16} aria-hidden />
             </a>
-            <Link href="/account" className="nav-account" aria-current={pathname === "/account" ? "page" : undefined}>
-              {accountLabel}
+            {membership && (
+              <Link className="nav-account nav-request" href={membership === "pending" ? "/account" : "/account?membership=request"}>
+                {requestLabel}
+              </Link>
+            )}
+            <Link href="/account" className="nav-account" aria-current={pathname === "/account" ? "page" : undefined}
+              title={accountLabel} aria-label={accountLabel}>
+              {membership && <UserRound size={17} aria-hidden />}
+              <span>{accountLabel}</span>
             </Link>
             <button
               ref={menuButtonRef}

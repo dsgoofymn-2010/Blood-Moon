@@ -4,6 +4,12 @@ function field(form: FormData, key: string) {
   return String(form.get(key) ?? "").trim();
 }
 
+export function usernameError(username: string) {
+  if (!/[a-z0-9]/i.test(username) || !/^[\w.-]{1,32}$/.test(username)) {
+    return "Use up to 32 letters, digits, dots, underscores or hyphens, including a letter or digit.";
+  }
+}
+
 export function readProfile(form: FormData, categories?: string): Member | string {
   const username = field(form, "username");
   const slug = username.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -34,9 +40,8 @@ export function readProfile(form: FormData, categories?: string): Member | strin
     return "Enter a TryHackMe profile like https://tryhackme.com/p/username.";
   }
 
-  if (!slug || !/^[\w.-]{1,32}$/.test(username)) {
-    return "Use up to 32 letters, digits, dots, underscores or hyphens, including a letter or digit.";
-  }
+  const error = usernameError(username);
+  if (error) return error;
   if (!/^https:\/\/ctftime\.org\/user\/[1-9]\d{0,11}$/.test(profileUrl)) {
     return "Enter a profile like https://ctftime.org/user/123.";
   }

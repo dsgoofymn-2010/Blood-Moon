@@ -2,7 +2,7 @@
 
 Official website for **Bl0odM0on** (Cyber Moon), an Indian Capture The Flag team competing on [CTFtime](https://ctftime.org/team/436089).
 
-Blood Moon is the official team website with the player roster, competition results, writeups and upcoming competitions.
+Blood Moon is the official team website with the member roster, competition results, writeups and upcoming competitions.
 
 ## Stack
 
@@ -66,8 +66,9 @@ Every social link is **hidden everywhere** while its variable is empty or unset.
 
 | Route | Description |
 | --- | --- |
-| `/` | Full team narrative: hero, Players, About, Arsenal, Achievements, Writeups preview, planned competitions and footer |
-| `/account` | Google login for Players and Members, membership application and status |
+| `/` | Full team narrative: hero, Members, About, Arsenal, Achievements, Writeups preview, planned competitions and footer |
+| `/account` | Google login for Players and Members, player username and request status |
+| `/account?membership=request` | Membership application for signed-in players |
 | `/events` | Public schedule with CTF, Workshop and Webinar filters and external links |
 | `/admin` | Password-protected team dashboard, available by direct URL |
 | `/achievements` | Full battle record with search, year filter, sort, rating chart and the mobile scoreboard |
@@ -85,11 +86,17 @@ Every social link is **hidden everywhere** while its variable is empty or unset.
 3. Save `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env.local` and the deployment environment. Keep the secret out of Git. The callback defaults to `http://localhost:3000` during development and uses `NEXT_PUBLIC_SITE_URL` in production. If the browser uses another origin, set `GOOGLE_AUTH_ORIGIN` to that origin and register its callback too.
 4. Restart the server or redeploy. Open `/account` on the registered host and choose **Player** to create an account. Google sign-in stays disabled until credentials and storage are configured.
 
-Players submit a CTFtime username and profile URL, CTF categories, optional display name, bio and links, and a private reason for joining. **Requests** in `/admin` shows the application and verified email. **Approve and publish** grants Member access and adds the public profile to **Players** in one transaction. The email and motivation stay private. Older pending applicants can complete their profile on `/account`. Declined applicants can reapply. Admins can still add or edit players manually in **Players**.
+Player sign-in returns to the homepage. Use **Set username** in the header to choose a unique account username. Usernames ignore case for uniqueness. Signing in alone does not publish a profile.
+
+**Request membership** opens an optional application. The player username prefills the CTFtime handle, which can be edited separately. Players submit their CTFtime profile URL, CTF categories, optional display name, bio and links, and a private reason for joining. Pending applicants can check their status or complete an older application. Declined applicants can reapply.
 
 ## Editing team data
 
-Open `/admin` to manage events, membership requests, players, competition results, the homepage tagline and About text. Set `ADMIN_PASSWORD` to a unique random value of at least 17 characters. For local development, set it in `.env.local` and restart the server.
+Open `/admin` to manage player accounts, members, events, membership requests, competition results, the homepage tagline and About text. Set `ADMIN_PASSWORD` to a unique random value of at least 17 characters. For local development, set it in `.env.local` and restart the server.
+
+- **Players** lists accounts without approved membership. Search by username, email or status, edit usernames or open a pending request.
+- **Requests** shows applications and verified emails. **Approve and publish** grants Member access and adds the profile to **Members** in one transaction. Only the profile is public.
+- **Members** manages public profiles. Manually adding a profile does not grant Google account access. Removing a member removes participation, points and the linked approval, returning the account to **Players**.
 
 In **Events**, choose **Add event** and enter its name, type, start date and time in IST, HTTP or HTTPS redirect URL and description. Publishing makes it visible at `/events`. Use **Edit** to change any field or remove the listing. Each **Open event** link opens the configured destination in a new tab. The homepage CTFtime calendar remains separate.
 
@@ -99,7 +106,7 @@ In **Events**, choose **Add event** and enter its name, type, start date and tim
 2. Under **Settings → Environment Variables**, set `ADMIN_PASSWORD` for Production as a sensitive variable. Keep both variables server-only. Use a separate database and password for preview deployments if needed.
 3. Redeploy and visit `/admin`. The public site can display the repository defaults without a database, but dashboard access requires both settings. Google sign-in also needs the OAuth credentials above. Sessions, login limits and published edits use Postgres across deployments.
 
-In **Participation**, select a recent or upcoming CTF, check the participating players and choose **Save participation**. The CTF count beside a player opens their competition checklist. Enter each player’s CTF points in either checklist. A blank score displays as pending. Participation and points appear in the public roster and player profiles and carry over when a result uses the same CTFtime event URL. Add LinkedIn and TryHackMe profile URLs under **Players**.
+In **Participation**, select a recent or upcoming CTF, check the participating members and choose **Save participation**. The CTF count beside a member opens their competition checklist. Enter each member’s CTF points in either checklist. A blank score displays as pending. Participation and points appear in the public roster and member profiles and carry over when a result uses the same CTFtime event URL. Add LinkedIn and TryHackMe profile URLs under **Members**.
 
 The first save stores the roster, results, participation, community events and homepage text together. Subsequent edits use that snapshot. Outside Vercel, leaving `DATABASE_URL` empty uses `.local/site.sqlite` on a single Node server. Back up that file and keep it out of Git. Local edits are not automatically copied to Postgres.
 

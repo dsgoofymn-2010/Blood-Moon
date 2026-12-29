@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getMemberBySlug, type Member } from "@/data/members";
 import { endSession, isAdmin, startSession } from "@/lib/admin";
-import { sql } from "@/lib/storage";
+import { sql, statement } from "@/lib/storage";
+import { setPlayerUsername } from "@/lib/accounts";
 import { profileConflict, readProfile } from "@/lib/player-profile";
 import { eventTypes } from "@/lib/events";
 import { safeExternalUrl } from "@/lib/utils";
@@ -26,19 +27,26 @@ function field(form: FormData, key: string) {
   return String(form.get(key) ?? "").trim();
 }
 
-function updatePlayer(site: SiteContent, form: FormData) {
+export async function editPlayerUsername(form: FormData) {
+  if (!(await isAdmin())) return "Session expired. Reload to sign in again.";
+  const error = await setPlayerUsername(field(form, "original"), form);
+  if (!error) revalidatePath("/", "layout");
+  return error;
+}
+
+function updateMember(site: SiteContent, form: FormData) {
   const { players, participation } = site;
   const original = field(form, "original");
   const current = getMemberBySlug(original, players);
-  if (original && !current) return "This player no longer exists.";
+  if (original && !current) return "This member no longer exists.";
   if (form.get("remove")) {
-    if (!current) return "Select a player to remove.";
+    if (!current) return "Select a member to remove.";
     players.splice(players.indexOf(current), 1);
     for (const event of Object.values(participation)) {
       event.players = event.players.filter(slug => slug !== original);
       if (event.points) delete event.points[original];
     }
-    return;
+    return { slug: null };
   }
 
   const profile = readProfile(form);
@@ -59,6 +67,22 @@ function updatePlayer(site: SiteContent, form: FormData) {
       }
     }
   } else players.push(player);
+  return { slug };
+}
+
+async function linkedMembership(original: Member, slug: string | null) {
+  // Before member_slug was stored, the submitted CTFtime profile identified the roster entry.
+  const approved = await sql`
+    SELECT id, member_slug, profile FROM membership_requests
+    WHERE status = 'approved' AND (member_slug = ${original.slug} OR member_slug IS NULL)
+  `;
+  const request = approved.find(row => row.member_slug === original.slug) ??
+    approved.find(row => row.profile && JSON.parse(String(row.profile)).profileUrl === original.profileUrl);
+  if (!request) return;
+  const id = String(request.id);
+  return slug
+    ? statement`UPDATE membership_requests SET member_slug = ${slug} WHERE id = ${id} AND status = 'approved' RETURNING id`
+    : statement`DELETE FROM membership_requests WHERE id = ${id} AND status = 'approved' RETURNING id`;
 }
 
 function updateResult(site: SiteContent, form: FormData) {
@@ -119,9 +143,13 @@ export async function reviewRequest(_: string, form: FormData) {
     const player: Member = JSON.parse(String(request.profile));
     const site = await getSite();
     const conflict = profileConflict(player, site.players);
-    if (conflict) return conflict + " Check Players before deciding this request.";
+    if (conflict) return conflict + " Check Members before deciding this request.";
     site.players.push(player);
-    if (!await saveSite(site, id)) return "The roster or request changed. Reload before approving.";
+    const approve = statement`
+      UPDATE membership_requests SET status = 'approved', member_slug = ${player.slug}
+      WHERE id = ${id} AND status = 'pending' AND profile IS NOT NULL RETURNING id
+    `;
+    if (!await saveSite(site, approve)) return "The roster or request changed. Reload before approving.";
     revalidatePath("/", "layout");
     revalidatePath("/sitemap.xml");
   } else {
@@ -173,8 +201,12 @@ export async function publish(form: FormData) {
   if (field(form, "revision") !== String(site.revision)) return conflict;
   const section = field(form, "section");
   let error;
-  if (section === "Players") {
-    error = updatePlayer(site, form);
+  let membershipChange;
+  if (section === "Members") {
+    const original = getMemberBySlug(field(form, "original"), site.players);
+    const change = updateMember(site, form);
+    if (typeof change === "string") return change;
+    if (original) membershipChange = await linkedMembership(original, change.slug);
   } else if (section === "Events") {
     error = updateEvent(site, form);
   } else if (section === "Results") {
@@ -190,7 +222,7 @@ export async function publish(form: FormData) {
     }
   } else return "Choose a section.";
   if (error) return error;
-  if (!(await saveSite(site))) return conflict;
+  if (!(await saveSite(site, membershipChange))) return conflict;
   revalidatePath("/", "layout");
   revalidatePath("/sitemap.xml");
   return null;

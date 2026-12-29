@@ -16,7 +16,7 @@ const FOOTER_LINKS = [
   { label: "Home", href: "/#home" },
   { label: "About", href: "/#about" },
   { label: "Arsenal", href: "/#arsenal" },
-  { label: "Players", href: "/#members" },
+  { label: "Members", href: "/#members" },
   { label: "Achievements", href: "/achievements" },
   { label: "Writeups", href: "/writeups" },
   { label: "Events", href: "/events" },

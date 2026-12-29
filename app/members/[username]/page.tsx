@@ -21,15 +21,15 @@ export default async function MemberPage({ params }: Props) {
   const next = players[(players.indexOf(member) + 1) % players.length];
   return (
     <div className="member-page container-shell">
-      <nav aria-label="Player profiles" className="profile-nav">
-        <Link className="link-arrow" href="/#members"><ArrowLeft size={17} /> All players</Link>
+      <nav aria-label="Member profiles" className="profile-nav">
+        <Link className="link-arrow" href="/#members"><ArrowLeft size={17} /> All members</Link>
         {players.length > 1 && (
-          <Link className="link-arrow" href={getMemberPageHref(next)}>Next player <ArrowRight size={17} /></Link>
+          <Link className="link-arrow" href={getMemberPageHref(next)}>Next member <ArrowRight size={17} /></Link>
         )}
       </nav>
       <div className="player-profile">
         <div>
-          <p className="origin">Bl0odM0on <span>/</span> Player</p>
+          <p className="origin">Bl0odM0on <span>/</span> Member</p>
           <h1>{member.name || member.username}</h1>
           {member.name && <p className="sub">@{member.username}</p>}
           {member.specialization && <p className="player-focus">{member.specialization}</p>}

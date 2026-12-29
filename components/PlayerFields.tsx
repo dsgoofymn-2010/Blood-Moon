@@ -1,10 +1,10 @@
 import type { Member } from "@/data/members";
 
-export function PlayerIdentity({ player }: { player?: Member }) {
+export function PlayerIdentity({ player, username }: { player?: Member; username?: string }) {
   return (
     <>
       <label>CTFtime username
-        <input name="username" autoComplete="nickname" defaultValue={player?.username} required maxLength={32} />
+        <input name="username" autoComplete="nickname" defaultValue={player?.username ?? username} required maxLength={32} />
       </label>
       <label>Display name (optional)
         <input name="name" defaultValue={player?.name ?? ""} maxLength={60} />

@@ -21,6 +21,8 @@ const schema = [
   )`,
 ];
 
+const usernameIndex = "CREATE UNIQUE INDEX IF NOT EXISTS accounts_username ON accounts (lower(username))";
+
 let local: DatabaseSync | undefined;
 let pool: ReturnType<typeof postgres> | undefined;
 let ready: Promise<void> | undefined;
@@ -37,6 +39,9 @@ async function initialize() {
       await tx`SELECT pg_advisory_xact_lock(74120416)`;
       for (const statement of schema) await tx.unsafe(statement);
       await tx`ALTER TABLE membership_requests ADD COLUMN IF NOT EXISTS profile TEXT`;
+      await tx`ALTER TABLE membership_requests ADD COLUMN IF NOT EXISTS member_slug TEXT`;
+      await tx`ALTER TABLE accounts ADD COLUMN IF NOT EXISTS username TEXT`;
+      await tx.unsafe(usernameIndex);
     });
     return;
   }
@@ -50,9 +55,12 @@ async function initialize() {
   local.exec("BEGIN IMMEDIATE");
   try {
     for (const statement of schema) local.exec(statement);
-    if (!local.prepare("PRAGMA table_info(membership_requests)").all().some(column => column.name === "profile")) {
-      local.exec("ALTER TABLE membership_requests ADD COLUMN profile TEXT");
+    for (const [table, column] of [["membership_requests", "profile"], ["membership_requests", "member_slug"], ["accounts", "username"]]) {
+      if (!local.prepare(`PRAGMA table_info(${table})`).all().some(info => info.name === column)) {
+        local.exec(`ALTER TABLE ${table} ADD COLUMN ${column} TEXT`);
+      }
     }
+    local.exec(usernameIndex);
     local.exec("COMMIT");
   } catch (error) {
     local.exec("ROLLBACK");

@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useTransition, type FormEvent } from "react";
+import { useActionState, useState, useTransition, type FormEvent } from "react";
 import { useFormStatus } from "react-dom";
 import { ArrowRight } from "lucide-react";
 import { WRITEUP_CATEGORIES, type WriteupCategory } from "@/data/writeups";
 import { PlayerBio, PlayerIdentity, PlayerLinkFields } from "@/components/PlayerFields";
 import { AdminPasswordForm } from "../admin/AdminPasswordForm";
-import { applyForMembership, login } from "./actions";
+import { applyForMembership, login, saveUsername } from "./actions";
 
 function GoogleButton({ enabled }: { enabled: boolean }) {
   const { pending } = useFormStatus();
@@ -46,7 +46,7 @@ export function AccountLogin({ enabled, children }: { enabled: boolean; children
           <input type="hidden" name="mode" value={mode.toLowerCase()} />
           <p aria-live="polite">{mode === "Member"
             ? "Use the Google account approved for your Blood Moon membership."
-            : "Open to everyone. Sign in or create a player account to apply for Blood Moon membership."}</p>
+            : "Sign in to choose a username and explore Blood Moon. You can request membership anytime."}</p>
           <GoogleButton enabled={enabled} />
           {children}
         </form>
@@ -55,7 +55,26 @@ export function AccountLogin({ enabled, children }: { enabled: boolean; children
   );
 }
 
-export function MembershipForm() {
+export function UsernameForm({ username }: { username: string | null }) {
+  const [value, setValue] = useState(username ?? "");
+  const [error, save, pending] = useActionState(saveUsername, null);
+  const unchanged = value.trim() === (username ?? "");
+  return (
+    <form action={save} className="username-form">
+      <input type="hidden" name="previous" value={username ?? ""} />
+      <label htmlFor="username">Player username</label>
+      <div>
+        <input id="username" name="username" required maxLength={32} autoComplete="nickname"
+          placeholder="Choose a username" value={value} onChange={event => setValue(event.target.value)} />
+        <button disabled={pending || unchanged} className="btn btn--primary">{pending ? "Saving…" : "Save"}</button>
+      </div>
+      {error && !unchanged && <p role="alert">{error}</p>}
+      {!pending && unchanged && error === "" && <p role="status">Username saved.</p>}
+    </form>
+  );
+}
+
+export function MembershipForm({ username }: { username: string | null }) {
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
   const [selected, setSelected] = useState<WriteupCategory[]>([]);
@@ -77,8 +96,8 @@ export function MembershipForm() {
     <form className="membership-form" method="post" onSubmit={submit}>
       <div className="membership-columns">
         <section>
-          <h3>Player profile</h3>
-          <PlayerIdentity />
+          <h3>Member profile</h3>
+          <PlayerIdentity username={username ?? ""} />
           <fieldset className="ctf-categories" disabled={pending}>
             <legend>CTF categories <span>Choose one or more</span></legend>
             <div>

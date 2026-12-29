@@ -15,7 +15,7 @@ export interface Participation {
 
 export interface SiteContent {
   events: CommunityEvent[];
-  players: Member[];
+  players: Member[]; // Public members. Keep the existing key for saved site snapshots.
   results: Competition[];
   // CTFtime event URL links a planned competition to its eventual result.
   participation: Record<string, Participation>;
@@ -40,7 +40,7 @@ export async function getSite(): Promise<SiteContent> {
   };
 }
 
-export async function saveSite(site: SiteContent, approvalId?: string) {
+export async function saveSite(site: SiteContent, membershipChange?: ReturnType<typeof statement>) {
   // Compare and publish in one statement so a stale editor cannot replace newer changes.
   const next = { ...site, revision: site.revision + 1 };
   const save = statement`
@@ -49,10 +49,6 @@ export async function saveSite(site: SiteContent, approvalId?: string) {
     WHERE content.revision = ${site.revision}
     RETURNING revision
   `;
-  if (!approvalId) return (await sql(save.parts, ...save.values)).length === 1;
-  const approve = statement`
-    UPDATE membership_requests SET status = 'approved'
-    WHERE id = ${approvalId} AND status = 'pending' AND profile IS NOT NULL RETURNING id
-  `;
-  return writeTogether([approve, save]);
+  if (membershipChange) return writeTogether([membershipChange, save]);
+  return (await sql(save.parts, ...save.values)).length === 1;
 }

@@ -25,5 +25,6 @@ export async function GET(request: Request) {
   } catch {
     redirect("/account?error=login");
   }
-  redirect(signedIn ? "/account" : "/account?error=member");
+  if (!signedIn) redirect("/account?error=member");
+  redirect(mode === "member" ? "/account" : "/");
 }

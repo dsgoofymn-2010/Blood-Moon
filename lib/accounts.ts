@@ -4,12 +4,14 @@ import type { Member } from "@/data/members";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { sql, storageConfigured } from "./storage";
+import { usernameError } from "./player-profile";
 
 const sessionCookie = "bloodmoon_account";
 const lifetime = 30 * 24 * 60 * 60;
 
 export interface MembershipRequest {
   id: string;
+  memberSlug: string | null;
   email: string;
   handle: string;
   profile: Member | null;
@@ -17,6 +19,13 @@ export interface MembershipRequest {
   motivation: string;
   submitted: string;
   status: "pending" | "approved" | "declined";
+}
+
+export interface PlayerAccount {
+  id: string;
+  email: string;
+  username: string | null;
+  status: "pending" | "declined" | null;
 }
 
 function digest(token: string) {
@@ -28,7 +37,7 @@ export const getAccount = cache(async () => {
   const token = (await cookies()).get(sessionCookie)?.value;
   if (!token || !storageConfigured) return null;
   const [row] = await sql`
-    SELECT a.google_id, a.email, r.status, r.profile IS NOT NULL AS complete FROM account_sessions s
+    SELECT a.google_id, a.email, a.username, r.status, r.profile IS NOT NULL AS complete FROM account_sessions s
     JOIN accounts a ON a.google_id = s.google_id
     LEFT JOIN membership_requests r ON r.google_id = a.google_id
     WHERE s.digest = ${digest(token)} AND s.expires > ${Date.now()}
@@ -37,6 +46,7 @@ export const getAccount = cache(async () => {
   return {
     id: String(row.google_id),
     email: String(row.email),
+    username: row.username ? String(row.username) : null,
     status: row.status as MembershipRequest["status"] | null,
     needsProfile: row.status === "pending" && !row.complete,
   };
@@ -72,14 +82,49 @@ export async function endAccountSession() {
   jar.delete(sessionCookie);
 }
 
+export async function setPlayerUsername(id: string, form: FormData) {
+  const username = String(form.get("username") ?? "").trim();
+  const error = usernameError(username);
+  if (error) return error;
+  const previous = String(form.get("previous") ?? "");
+  try {
+    const [updated] = await sql`
+      UPDATE accounts SET username = ${username}
+      WHERE google_id = ${id} AND COALESCE(username, '') = ${previous}
+        AND NOT EXISTS (SELECT 1 FROM membership_requests WHERE google_id = ${id} AND status = 'approved')
+      RETURNING google_id
+    `;
+    if (!updated) return "This account has changed. Refresh and try again.";
+  } catch (error) {
+    if (error instanceof Error && (("code" in error && error.code === "23505") ||
+        ("errcode" in error && error.errcode === 2067))) return "That username is already taken.";
+    throw error;
+  }
+  return "";
+}
+
+export async function listPlayers(): Promise<PlayerAccount[]> {
+  const rows = await sql`
+    SELECT a.google_id, a.email, a.username, r.status
+    FROM accounts a LEFT JOIN membership_requests r ON r.google_id = a.google_id
+    WHERE r.status IS NULL OR r.status <> 'approved'
+    ORDER BY lower(COALESCE(a.username, a.email)), a.google_id
+  `;
+  return rows.map(row => ({
+    id: String(row.google_id), email: String(row.email),
+    username: row.username ? String(row.username) : null, status: row.status as PlayerAccount["status"],
+  }));
+}
+
 export async function listRequests(): Promise<MembershipRequest[]> {
   const rows = await sql`
-    SELECT r.id, a.email, r.handle, r.profile, r.interests, r.motivation, r.submitted, r.status
+    SELECT r.id, a.email, r.handle, r.profile, r.member_slug, r.interests, r.motivation, r.submitted, r.status
     FROM membership_requests r JOIN accounts a ON a.google_id = r.google_id
     ORDER BY CASE WHEN r.status = 'pending' THEN 0 ELSE 1 END, r.submitted DESC
   `;
   return rows.map(row => ({
     id: String(row.id), email: String(row.email), handle: String(row.handle),
+    memberSlug: row.member_slug ? String(row.member_slug) : null,
     profile: row.profile ? JSON.parse(String(row.profile)) : null,
     interests: String(row.interests), motivation: String(row.motivation),
     submitted: String(row.submitted), status: row.status as MembershipRequest["status"],

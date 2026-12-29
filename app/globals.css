@@ -650,6 +650,25 @@ button:disabled {
   transition: border-color .2s, background-color .2s;
 }
 .nav-account:is(:hover, [aria-current]) { border-color: #ff665c; background: #250a09; }
+.nav-actions[data-player="true"] .nav-account span { max-width: 7rem; overflow: hidden; text-overflow: ellipsis; }
+.nav-request { background: var(--primary); border-color: transparent; color: white; }
+.nav-request:hover { background: #bc1a15; }
+.nav-actions[data-player="true"] { gap: .6rem; }
+.mobile-tools a { overflow-wrap: anywhere; }
+@media (max-width: 1439px) {
+  .nav-actions[data-player="true"] .nav-ctf { display: none; }
+}
+@media (max-width: 739px), (min-width: 1024px) and (max-width: 1279px) {
+  .nav-actions[data-player="true"] .nav-account:has(svg) { width: 44px; padding: 0; justify-content: center; }
+  .nav-actions[data-player="true"] .nav-account span { display: none; }
+}
+@media (max-width: 585px), (min-width: 1024px) and (max-width: 1119px) {
+  .nav-shell:has([data-player="true"]) .brand span { display: none; }
+  .nav-actions[data-player="true"] { gap: .15rem; }
+}
+@media (max-width: 360px) {
+  .nav-actions[data-player="true"] .nav-account:has(svg) { display: none; }
+}
 .mobile-tools { justify-content: space-between; margin-top: 2rem; }
 .mobile-tools a { font: 500 1rem var(--font-sans); min-height: 44px; }
 .mobile-tools svg { color: var(--color-crimson); }

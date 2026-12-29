@@ -46,7 +46,7 @@ export function Hero({ tagline, playerCount, results }: HeroProps) {
         </div>
         <div className="hero-bottom">
           <dl className="hero-record">
-            <div><dt>Players</dt><dd>{playerCount}</dd></div>
+            <div><dt>Members</dt><dd>{playerCount}</dd></div>
             <div><dt>CTFs played</dt><dd>{results.length}</dd></div>
             <div><dt>Best rank</dt><dd>{best ? "#" + best : "—"}</dd></div>
             <div><dt>Top 100 finishes</dt><dd>{getTopFinishes(results).length}</dd></div>

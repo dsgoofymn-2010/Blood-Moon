@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import Link from "next/link";
 import {
-  ArrowUpRight, CalendarDays, Inbox, ChevronRight, ClipboardCheck, House, LogOut, Pencil, Plus, Search, Trophy, Users, X,
+  ArrowUpRight, CalendarDays, Inbox, ChevronRight, ClipboardCheck, House, LogOut, Pencil, Plus, Search, Trophy, UserRound, Users, X,
 } from "lucide-react";
 import { getMemberPageHref } from "@/data/members";
 import type { SiteContent } from "@/lib/site";
@@ -11,19 +11,19 @@ import type { Member } from "@/data/members";
 import type { Competition } from "@/data/competitions";
 import type { TeamEvent } from "@/lib/team-events";
 import { eventTypes, type CommunityEvent } from "@/lib/events";
-import type { MembershipRequest } from "@/lib/accounts";
+import type { MembershipRequest, PlayerAccount } from "@/lib/accounts";
 import { formatPlannedDate, formatPlannedTime } from "@/lib/utils";
 import { RequestRow } from "./RequestRow";
 import { PlayerBio, PlayerIdentity, PlayerLinkFields } from "@/components/PlayerFields";
 import { AdminPasswordForm } from "./AdminPasswordForm";
-import { publish, signOut } from "./actions";
+import { editPlayerUsername, publish, signOut } from "./actions";
 
 export function Login({ setupMessage }: { setupMessage: string }) {
   return (
     <section className="admin-login">
       <div>
         <h1>Team admin<span>.</span></h1>
-        <p>Manage the roster, results, events and membership requests.</p>
+        <p>Manage members, player accounts, requests, results and events.</p>
         {!setupMessage ? (
           <>
             <AdminPasswordForm />
@@ -40,47 +40,57 @@ export function Login({ setupMessage }: { setupMessage: string }) {
   );
 }
 
-const sections = ["Players", "Results", "Participation", "Events", "Requests", "Homepage"] as const;
+const sections = ["Members", "Players", "Requests", "Results", "Participation", "Events", "Homepage"] as const;
 const sectionIcons = {
-  Players: Users, Results: Trophy, Participation: ClipboardCheck,
+  Members: Users, Players: UserRound, Results: Trophy, Participation: ClipboardCheck,
   Events: CalendarDays, Requests: Inbox, Homepage: House,
 };
 const heading = {
-  Players: "Team roster", Results: "Competition results", Participation: "CTF participation",
+  Members: "Team members", Players: "Player accounts", Results: "Competition results", Participation: "CTF participation",
   Events: "Community events", Requests: "Membership requests", Homepage: "Homepage",
 };
-const editLabel = { Players: "Add player", Results: "Add result", Events: "Add event", Homepage: "Edit text" };
+const editLabel = { Members: "Add member", Results: "Add result", Events: "Add event", Homepage: "Edit text" };
 type Section = typeof sections[number];
-type Editor = { section: Section; player?: Member; result?: Competition; event?: TeamEvent; listing?: CommunityEvent };
+type Editor = { section: Section; account?: PlayerAccount; player?: Member; result?: Competition; event?: TeamEvent; listing?: CommunityEvent };
 
 interface DashboardProps {
   site: SiteContent;
   events: TeamEvent[];
 }
 
-export function Dashboard({ site, events, requests }: DashboardProps & { requests: MembershipRequest[] }) {
-  const [section, setSection] = useState<Section>("Players");
+export function Dashboard({ site, events, requests, accounts }: DashboardProps & {
+  requests: MembershipRequest[];
+  accounts: PlayerAccount[];
+}) {
+  const [section, setSection] = useState<Section>("Members");
   const [editing, setEditing] = useState<Editor | null>(null);
   const [notice, setNotice] = useState("");
   const [query, setQuery] = useState("");
-  const { players, results } = site;
-  const isRoster = section === "Players";
+  const { players: members, results } = site;
+  const isRoster = section === "Members";
   const participation = section === "Participation";
   const searchLabel = participation ? "Search CTFs" : "Search " + section.toLowerCase();
   const search = query.trim().toLowerCase();
   const matches = (...values: (string | number | null)[]) => values.join(" ").toLowerCase().includes(search);
-  const visiblePlayers = players.filter(p => matches(p.username, p.name, p.specialization, p.profileUrl));
+  const visibleAccounts = accounts.filter(p => matches(p.username, p.email, p.status ?? "No request"));
+  const approved = requests.filter(request => request.status === "approved");
+  const visibleMembers = members.map(member => {
+    const linked = approved.find(request => request.memberSlug
+      ? request.memberSlug === member.slug : request.profile?.profileUrl === member.profileUrl);
+    return { member, email: linked?.email ?? null };
+  }).filter(({ member, email }) => matches(member.username, member.name, member.specialization, member.profileUrl, email));
   const visibleResults = results.filter(r => matches(r.name, r.year, r.url, "#" + r.rank));
   const visibleEvents = events.filter(event => matches(event.name, event.detail, event.url));
   const listings = site.events.filter(item => matches(item.name, item.type, item.url));
   const applications = requests.filter(item => matches(item.email, item.handle, item.status, item.interests));
   const counts = {
-    Players: players.length, Results: results.length, Events: site.events.length,
+    Members: members.length, Players: accounts.length, Results: results.length, Events: site.events.length,
     Requests: requests.filter(item => item.status === "pending").length,
     Homepage: null, Participation: null,
   };
   const empty = (section === "Events" && !listings.length) || (section === "Requests" && !applications.length)
-    || (isRoster && !visiblePlayers.length) || (section === "Results" && !visibleResults.length)
+    || (isRoster && !visibleMembers.length) || (section === "Results" && !visibleResults.length)
+    || (section === "Players" && !visibleAccounts.length)
     || (participation && !visibleEvents.length);
 
   function participationCount(slug: string) {
@@ -134,13 +144,31 @@ export function Dashboard({ site, events, requests }: DashboardProps & { request
             />
           </div>
         )}
-        {!participation && section !== "Requests" && <button className="primary" onClick={() => open({ section })}>
+        {!participation && section !== "Requests" && section !== "Players" && <button className="primary" onClick={() => open({ section })}>
           {section === "Homepage" ? <Pencil size={16} /> : <Plus size={18} />}
           {editLabel[section]}
         </button>}
       </div>
       <p role="status">{notice}</p>
       <div className="admin-list" key={section}>
+        {section === "Players" && visibleAccounts.map(account => (
+          <div key={account.id} className="admin-row player-account-row">
+            <div className="admin-name">
+              {account.username ?? "Username not set"}
+              <small>{account.email}</small>
+            </div>
+            {account.status === "pending" ? (
+              <button className="review-link" onClick={() => {
+                setNotice("");
+                setQuery(account.email);
+                setSection("Requests");
+              }}>Review request <ChevronRight size={15} aria-hidden /></button>
+            ) : <small>{account.status === "declined" ? "Request declined" : "No request"}</small>}
+            <button aria-label={"Edit username for " + account.email} onClick={() => open({ section, account })}>
+              <Pencil size={14} aria-hidden /> Edit
+            </button>
+          </div>
+        ))}
         {section === "Requests" && applications.map(request => <RequestRow key={request.id} request={request} />)}
         {section === "Events" && listings.map(listing => (
           <div className="admin-row" key={listing.id}>
@@ -164,18 +192,19 @@ export function Dashboard({ site, events, requests }: DashboardProps & { request
                   <small>{event.detail}</small>
                 </span>
                 <span className="event-count">
-                  {assigned ? `${assigned.players.length} / ${players.length} players` : "Not set"}
+                  {assigned ? `${assigned.players.length} / ${members.length} members` : "Not set"}
                 </span>
                 <ChevronRight size={17} aria-hidden />
               </button>
             </div>
           );
         })}
-        {isRoster && visiblePlayers.map(player => (
+        {isRoster && visibleMembers.map(({ member: player, email }) => (
           <div key={player.slug} className="admin-row">
             <Link href={getMemberPageHref(player)} className="admin-name">
               {player.username}
               {player.name && <small>{player.name}</small>}
+              {email && <small>{email}</small>}
             </Link>
             <span>{player.specialization}</span>
             <a className="admin-profile" href={player.profileUrl} target="_blank" rel="noreferrer">
@@ -221,7 +250,8 @@ export function Dashboard({ site, events, requests }: DashboardProps & { request
                 <p>No {participation ? "competitions" : section.toLowerCase()} match your search.</p>
                 <button onClick={() => setQuery("")}>Clear search</button>
               </>
-            ) : section === "Requests" ? <p>No membership requests yet.</p> : <p>No {participation ? "competitions" : section.toLowerCase()} published yet.</p>}
+            ) : section === "Players" ? <p>No player accounts yet.</p>
+              : section === "Requests" ? <p>No membership requests yet.</p> : <p>No {participation ? "competitions" : section.toLowerCase()} published yet.</p>}
           </div>
         )}
       </div>
@@ -242,15 +272,15 @@ function EditDialog({ editor, site, events, close }: DashboardProps & {
   const [removing, setRemoving] = useState(false);
   const [error, setError] = useState("");
   const [saving, startSaving] = useTransition();
-  const { section, player, result, event, listing } = editor;
+  const { section, account, player, result, event, listing } = editor;
   const participation = section === "Participation";
-  const original = player?.slug ?? result?.id ?? event?.url ?? listing?.id;
+  const original = account?.id ?? player?.slug ?? result?.id ?? event?.url ?? listing?.id;
   const [selected, setSelected] = useState(() => {
     if (!participation) return new Set<string>();
     if (event) return new Set(site.participation[event.url]?.players);
     return new Set(events.filter(item => site.participation[item.url]?.players.includes(player!.slug)).map(item => item.url));
   });
-  const label = section === "Players" ? "player" : section === "Events" ? "event" : "result";
+  const label = account ? "player username" : section === "Members" ? "member" : section === "Events" ? "event" : "result";
   const heading = participation ? "CTF participation" : section === "Homepage" ? "Edit homepage" : (original ? "Edit " : "Add ") + label;
 
   useEffect(() => {
@@ -265,10 +295,10 @@ function EditDialog({ editor, site, events, close }: DashboardProps & {
     if (removing) data.set("remove", "yes");
     startSaving(async () => {
       try {
-        const issue = await publish(data);
+        const issue = account ? await editPlayerUsername(data) : await publish(data);
         if (issue) setError(issue);
         else {
-          const message = participation ? "Participation saved." : removing ? "Removed from the site." : "Changes published.";
+          const message = account ? "Username saved." : participation ? "Participation saved." : removing ? "Removed from the site." : "Changes published.";
           startSaving(() => close(message));
         }
       } catch {
@@ -293,7 +323,7 @@ function EditDialog({ editor, site, events, close }: DashboardProps & {
         {removing && (
           <p>
             This will remove {player?.username ?? result?.name ?? listing?.name} from the public site.
-            {player && " Their participation and points will also be removed."}
+            {player && " This also removes participation, points and any linked approved request. The account returns to Players."}
             {result && site.participation[result.url] && !site.participation[result.url].startsAt &&
               " This will also remove the participant list for this result."}
           </p>
@@ -306,12 +336,17 @@ function EditDialog({ editor, site, events, close }: DashboardProps & {
               choices={event
                 ? site.players.map(item => ({ id: item.slug, label: item.username, detail: item.name, points: site.participation[event.url]?.points?.[item.slug] }))
                 : events.map(item => ({ id: item.url, label: item.name, detail: item.detail, points: site.participation[item.url]?.points?.[player!.slug] }))}
-              subject={event ? "players" : "CTFs"}
+              subject={event ? "members" : "CTFs"}
               selected={selected}
               setSelected={setSelected}
             />
           )}
-          {section === "Players" && <>
+          {account && <>
+            <p>{account.email}</p>
+            <input type="hidden" name="previous" value={account.username ?? ""} />
+            <label>Player username<input name="username" required maxLength={32} defaultValue={account.username ?? ""} /></label>
+          </>}
+          {section === "Members" && <>
             <PlayerIdentity player={player} />
             <label>Specialty (optional)<input name="specialization" defaultValue={player?.specialization ?? ""} maxLength={160} /></label>
             <PlayerBio player={player} />
@@ -347,13 +382,13 @@ function EditDialog({ editor, site, events, close }: DashboardProps & {
         </fieldset>
         {error && <p role="alert">{error}</p>}
         <div className="admin-actions">
-          {original && !participation && !removing && <button type="button" className="danger" disabled={saving} onClick={() => {
+          {original && !account && !participation && !removing && <button type="button" className="danger" disabled={saving} onClick={() => {
             setError("");
             setRemoving(true);
           }}>Remove</button>}
           <button type="button" disabled={saving} onClick={() => removing ? setRemoving(false) : close()}>Cancel</button>
           <button type="submit" disabled={saving} className="primary">
-            {saving ? "Saving…" : removing ? "Confirm removal" : participation ? "Save participation" : "Publish"}
+            {saving ? "Saving…" : account ? "Save username" : removing ? "Confirm removal" : participation ? "Save participation" : "Publish"}
           </button>
         </div>
       </form>
@@ -363,7 +398,7 @@ function EditDialog({ editor, site, events, close }: DashboardProps & {
 
 interface ChecklistProps {
   title: string;
-  subject: "players" | "CTFs";
+  subject: "members" | "CTFs";
   choices: { id: string; label: string; detail: string | null; points?: number }[];
   selected: Set<string>;
   setSelected: (selection: Set<string>) => void;
@@ -381,7 +416,7 @@ function ParticipationChecklist({ title, subject, choices, selected, setSelected
   return (
     <div className="participation-editor">
       <h3>{title}</h3>
-      <p className="participation-note">Selections and points appear on public player profiles. Leave points blank for pending scores.</p>
+      <p className="participation-note">Selections and points appear on public member profiles. Leave points blank for pending scores.</p>
       {choices.length ? (
         <>
           <div className="admin-bar">

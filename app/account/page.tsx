@@ -4,7 +4,7 @@ import { ArrowRight, LogOut } from "lucide-react";
 import { getAccount } from "@/lib/accounts";
 import { googleEnabled } from "@/lib/google";
 import { logout } from "./actions";
-import { AccountLogin, MembershipForm } from "./forms";
+import { AccountLogin, MembershipForm, UsernameForm } from "./forms";
 import "./account.css";
 
 export const metadata: Metadata = {
@@ -12,10 +12,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function AccountPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+export default async function AccountPage({ searchParams }: { searchParams: Promise<{ error?: string; membership?: string }> }) {
   const account = await getAccount();
-  const { error } = await searchParams;
+  const { error, membership } = await searchParams;
   const member = account?.status === "approved";
+  const pending = account?.status === "pending" && !account.needsProfile;
+  const applying = !member && !pending && membership === "request";
   return (
     <section className="container-shell account-page">
       <div className="account-content">
@@ -26,23 +28,31 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
               <p>{account.email}</p>
               <form action={logout}><button>Sign out <LogOut size={16} aria-hidden /></button></form>
             </div>
+            {!member && !applying && <UsernameForm username={account.username} />}
             {member ? (
               <p role="status">Your membership is active. You can now use the Member login with this Google account.</p>
-            ) : account.status === "pending" && !account.needsProfile ? (
+            ) : pending ? (
               <>
                 <h2>Request pending</h2>
                 <p role="status">The team received your application. Check back here for a decision.</p>
               </>
-            ) : (
+            ) : applying ? (
               <>
                 <h2>Become a member</h2>
-                {account.status === "declined" && <p role="status">Your last request was declined. You can apply again below.</p>}
                 {account.needsProfile && <p role="status">Complete your public profile so the team can review your earlier request.</p>}
-                <p>Once approved, your profile and links will appear on the Players list. Your email and reason for joining stay private.</p>
-                <MembershipForm />
+                <p>Once approved, your profile and links will appear under Members. Your email and reason for joining stay private.</p>
+                <MembershipForm username={account.username} />
+              </>
+            ) : (
+              <>
+                {account.status === "declined" && <p role="status">Your last request was declined. You can apply again.</p>}
+                <Link className="btn btn--outline" href="/account?membership=request">
+                  {account.needsProfile ? "Complete request" : "Request membership"} <ArrowRight size={16} aria-hidden />
+                </Link>
               </>
             )}
             <div className="mt-8 flex flex-wrap gap-x-6">
+              <Link className="link-arrow" href="/">Home <ArrowRight size={16} aria-hidden /></Link>
               <Link className="link-arrow" href="/events">Browse events <ArrowRight size={16} aria-hidden /></Link>
               <Link className="link-arrow" href="/admin">Admin login <ArrowRight size={16} aria-hidden /></Link>
             </div>

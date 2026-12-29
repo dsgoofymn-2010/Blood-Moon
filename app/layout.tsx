@@ -116,6 +116,10 @@ const organizationJsonLd = {
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
+  const account = await getAccount();
+  const player = account?.status === "approved" ? null : account;
+  const membership = !player ? null : player.needsProfile ? "complete"
+    : player.status === "pending" ? "pending" : "apply";
   return (
     <html lang="en-IN" data-scroll-behavior="smooth">
       <head>
@@ -147,7 +151,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         </a>
         <div aria-hidden="true" id="page-start" />
         <SmoothScroll />
-        <Navbar signedIn={!!(await getAccount())} />
+        <Navbar
+          accountLabel={player ? player.username || "Set username" : account ? "My account" : "Log in / Sign up"}
+          membership={membership}
+        />
         <main id="main-content">{children}</main>
         <Footer />
         <BackToTop />

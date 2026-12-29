@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { callbackPath, flowCookie, googleClient, googleEnabled } from "@/lib/google";
-import { endAccountSession, getAccount } from "@/lib/accounts";
+import { endAccountSession, getAccount, setPlayerUsername } from "@/lib/accounts";
 import { getSite } from "@/lib/site";
 import { profileConflict, readProfile } from "@/lib/player-profile";
 import { sql } from "@/lib/storage";
@@ -33,6 +33,14 @@ export async function login(form: FormData) {
 export async function logout() {
   await endAccountSession();
   redirect("/account");
+}
+
+export async function saveUsername(_: string | null, form: FormData) {
+  const account = await getAccount();
+  if (!account) redirect("/account");
+  const error = await setPlayerUsername(account.id, form);
+  if (!error) revalidatePath("/", "layout");
+  return error;
 }
 
 export async function applyForMembership(form: FormData) {
@@ -63,7 +71,6 @@ export async function applyForMembership(form: FormData) {
     RETURNING id
   `;
   if (!saved) return "Your request has already changed. Refresh to see its current status.";
-  revalidatePath("/admin");
-  revalidatePath("/account");
+  revalidatePath("/", "layout");
   return "";
 }

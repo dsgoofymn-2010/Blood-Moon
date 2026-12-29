@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { isAdmin, setupMessage } from "@/lib/admin";
-import { listRequests } from "@/lib/accounts";
+import { listPlayers, listRequests } from "@/lib/accounts";
 import { getSite } from "@/lib/site";
 import { getTeamEvents } from "./participation";
 import { Dashboard, Login } from "./Dashboard";
@@ -16,10 +16,10 @@ export default async function AdminPage() {
     return <div className="admin container-shell"><Login setupMessage={setupMessage} /></div>;
   }
   const site = await getSite();
-  const [events, requests] = await Promise.all([getTeamEvents(site), listRequests()]);
+  const [events, requests, players] = await Promise.all([getTeamEvents(site), listRequests(), listPlayers()]);
   return (
     <div className="admin container-shell">
-      <Dashboard site={site} events={events} requests={requests} />
+      <Dashboard site={site} events={events} requests={requests} accounts={players} />
     </div>
   );
 }

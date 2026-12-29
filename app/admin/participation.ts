@@ -21,7 +21,7 @@ export async function updateParticipation(site: SiteContent, form: FormData) {
     if (!urls.has(original) || [...selected].some(slug => !players.has(slug))) return stale;
   } else if (mode === "player") {
     if (!players.has(original) || [...selected].some(url => !urls.has(url))) return stale;
-  } else return "Select a player or competition.";
+  } else return "Select a member or competition.";
 
   // Both editors update the same player/event pairs. Other players' scores stay intact.
   for (const event of events) {
