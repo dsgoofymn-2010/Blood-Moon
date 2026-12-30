@@ -25,8 +25,20 @@ function GoogleButton({ enabled }: { enabled: boolean }) {
 
 const modes = ["Player", "Member", "Admin"] as const;
 
-export function AccountLogin({ enabled, children }: { enabled: boolean; children: React.ReactNode }) {
+export function AccountLogin({ enabled, event, children }: {
+  enabled: boolean;
+  event?: { id: string; name: string };
+  children: React.ReactNode;
+}) {
   const [mode, setMode] = useState<typeof modes[number]>("Player");
+  if (event) return (
+    <form action={login} className="mt-6">
+      <input type="hidden" name="join" value={event.id} />
+      <p>Log in as a Player to join <strong>{event.name}</strong>. After sign-in, the event site will open.</p>
+      <GoogleButton enabled={enabled} />
+      {children}
+    </form>
+  );
   return (
     <>
       <fieldset className="account-modes">

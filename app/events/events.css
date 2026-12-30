@@ -25,6 +25,7 @@
 .event-schedule time { padding-top: .15rem; font: 500 .94rem/1.6 var(--font-mono); }
 .event-schedule time span { display: block; color: #bbb; }
 .event-kind { font-size: .95rem; color: #ff655a; }
+.event-status { color: #bbb; font-weight: 500; }
 @media (max-width: 1100px) {
   .event-schedule { display: block; }
   .event-schedule h2 { margin-bottom: 1.4rem; }

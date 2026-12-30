@@ -117,7 +117,7 @@ const organizationJsonLd = {
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const account = await getAccount();
-  const player = account?.status === "approved" ? null : account;
+  const player = account?.isPlayer ? account : null;
   const membership = !player ? null : player.needsProfile ? "complete"
     : player.status === "pending" ? "pending" : "apply";
   return (

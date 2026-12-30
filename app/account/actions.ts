@@ -7,12 +7,15 @@ import { redirect } from "next/navigation";
 import { callbackPath, flowCookie, googleClient, googleEnabled } from "@/lib/google";
 import { endAccountSession, getAccount, setPlayerUsername } from "@/lib/accounts";
 import { getSite } from "@/lib/site";
+import { joinEventId } from "@/lib/events";
 import { profileConflict, readProfile } from "@/lib/player-profile";
 import { sql } from "@/lib/storage";
 import { WRITEUP_CATEGORIES } from "@/data/writeups";
 
 export async function login(form: FormData) {
-  if (!googleEnabled || await getAccount()) redirect("/account");
+  const join = joinEventId(form.get("join"));
+  if (await getAccount()) redirect(join ? "/events/" + join + "/join" : "/account");
+  if (!googleEnabled) redirect("/account");
   const { config, callback } = googleClient();
   const verifier = oidc.randomPKCECodeVerifier();
   const state = oidc.randomState();
@@ -23,7 +26,7 @@ export async function login(form: FormData) {
     code_challenge: await oidc.calculatePKCECodeChallenge(verifier),
     code_challenge_method: "S256", prompt: "select_account",
   });
-  (await cookies()).set(flowCookie, [state, nonce, verifier, mode].join("."), {
+  (await cookies()).set(flowCookie, [state, nonce, verifier, mode, join].join("."), {
     path: callbackPath, httpOnly: true, secure: process.env.NODE_ENV === "production",
     sameSite: "lax", maxAge: 600,
   });

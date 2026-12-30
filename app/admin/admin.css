@@ -263,7 +263,8 @@ body:has(.admin dialog[open]) { overflow: hidden; }
 .participation-choice:is(:hover, :focus-within) { background: #303030; }
 .admin .individual-score { width: 6.8rem; max-width: 33%; padding: .4rem .5rem; font-variant-numeric: tabular-nums; }
 .admin .individual-score:disabled { display: none; }
-.admin .participation-choices input[type="checkbox"] {
+.admin .event-ended { display: flex; align-items: center; gap: .65rem; cursor: pointer; }
+.admin input[type="checkbox"] {
   width: 1.2rem;
   height: 1.2rem;
   flex-shrink: 0;

@@ -188,7 +188,10 @@ function updateEvent({ events }: SiteContent, form: FormData) {
   if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(time) || !Number.isFinite(date.valueOf()) ||
       date.toISOString().slice(0, 16) !== time) return "Enter a valid event date and time in IST.";
 
-  const event = { id: id || crypto.randomUUID(), name, type, description, url, startsAt: time + ":00+05:30" };
+  const event = {
+    id: id || crypto.randomUUID(), name, type, description, url,
+    startsAt: time + ":00+05:30", ended: form.has("ended"),
+  };
   if (index < 0) events.push(event);
   else events[index] = event;
   events.sort((a, b) => a.startsAt.localeCompare(b.startsAt));

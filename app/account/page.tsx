@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, LogOut } from "lucide-react";
 import { getAccount } from "@/lib/accounts";
+import { getSite } from "@/lib/site";
+import { joinEventId } from "@/lib/events";
+import { redirect } from "next/navigation";
 import { googleEnabled } from "@/lib/google";
 import { logout } from "./actions";
 import { AccountLogin, MembershipForm, UsernameForm } from "./forms";
@@ -12,9 +15,13 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function AccountPage({ searchParams }: { searchParams: Promise<{ error?: string; membership?: string }> }) {
+export default async function AccountPage({ searchParams }: { searchParams: Promise<{ error?: string; membership?: string; join?: string }> }) {
   const account = await getAccount();
-  const { error, membership } = await searchParams;
+  const { error, membership, join } = await searchParams;
+  const eventId = joinEventId(join);
+  const event = eventId && (await getSite()).events.find(item => item.id === eventId && !item.ended);
+  if (join && (!event || (account && !account.isPlayer))) redirect("/events");
+  if (event && account) redirect("/events/" + event.id + "/join");
   const member = account?.status === "approved";
   const pending = account?.status === "pending" && !account.needsProfile;
   const applying = !member && !pending && membership === "request";
@@ -60,7 +67,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         ) : (
           <>
             <h1 className="section-title">Log in <span className="text-crimson">/</span> Sign up</h1>
-            <AccountLogin enabled={googleEnabled}>
+            <AccountLogin enabled={googleEnabled} event={event ? { id: event.id, name: event.name } : undefined}>
               {error === "member" && <p role="alert">This Google account doesn’t have member access. Log in as a Player to apply or check your request.</p>}
               {error === "login" && <p role="alert">Google sign-in didn’t finish. Please try again with a verified account.</p>}
               {!googleEnabled && <p role="status">Google sign-in isn’t configured yet.{process.env.NODE_ENV === "development" && " See the Google sign-in setup in README.md."}</p>}

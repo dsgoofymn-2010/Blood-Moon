@@ -47,6 +47,7 @@ export const getAccount = cache(async () => {
     id: String(row.google_id),
     email: String(row.email),
     username: row.username ? String(row.username) : null,
+    isPlayer: row.status !== "approved",
     status: row.status as MembershipRequest["status"] | null,
     needsProfile: row.status === "pending" && !row.complete,
   };

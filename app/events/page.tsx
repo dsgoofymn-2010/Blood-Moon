@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { WindScene } from "@/components/ui/WindScene";
 import { createPageMetadata } from "@/lib/metadata";
+import { getAccount } from "@/lib/accounts";
 import { getSite } from "@/lib/site";
 import { eventTypes, type CommunityEvent } from "@/lib/events";
 import { formatPlannedDate, formatPlannedTime } from "@/lib/utils";
@@ -13,8 +14,9 @@ export const metadata = createPageMetadata({
   path: "/events",
 });
 
-function Schedule({ title, events }: { title: string; events: CommunityEvent[] }) {
+async function Schedule({ title, events }: { title: string; events: CommunityEvent[] }) {
   if (!events.length) return null;
+  const account = await getAccount();
   return (
     <section className="event-schedule">
       <h2>{title}</h2>
@@ -30,9 +32,16 @@ function Schedule({ title, events }: { title: string; events: CommunityEvent[] }
               <h3>{event.name}</h3>
               <p>{event.description}</p>
             </div>
-            <a href={event.url} target="_blank" rel="noopener noreferrer" aria-label={"Open " + event.name + " in a new tab"}>
-              Open event <ArrowUpRight size={19} aria-hidden />
-            </a>
+            {event.ended ? <span className="event-status">Ended</span> : !account ? (
+              <Link href={"/account?join=" + encodeURIComponent(event.id)} aria-label={"Log in to join " + event.name}>
+                Log in to join <ArrowRight size={19} aria-hidden />
+              </Link>
+            ) : account.isPlayer ? (
+              <a href={"/events/" + encodeURIComponent(event.id) + "/join"} target="_blank" rel="noopener noreferrer"
+                aria-label={"Join " + event.name + " in a new tab"}>
+                Join event <ArrowUpRight size={19} aria-hidden />
+              </a>
+            ) : <span className="event-status">Players only</span>}
           </li>
         ))}
       </ul>
@@ -43,15 +52,21 @@ function Schedule({ title, events }: { title: string; events: CommunityEvent[] }
 async function getSchedule(type?: string) {
   const selected = eventTypes.find(kind => kind.toLowerCase() === type);
   const { events } = await getSite();
-  const visible = events.filter(event => !selected || event.type === selected);
   const now = Date.now();
-  const upcoming = visible.filter(event => Date.parse(event.startsAt) >= now);
-  const previous = visible.filter(event => Date.parse(event.startsAt) < now).reverse();
-  return { selected, upcoming, previous };
+  const upcoming: CommunityEvent[] = [];
+  const started: CommunityEvent[] = [];
+  const previous: CommunityEvent[] = [];
+  for (const event of events) {
+    if (selected && event.type !== selected) continue;
+    if (event.ended) previous.push(event);
+    else if (Date.parse(event.startsAt) <= now) started.push(event);
+    else upcoming.push(event);
+  }
+  return { selected, upcoming, started: started.reverse(), previous: previous.reverse() };
 }
 
 export default async function EventsPage({ searchParams }: { searchParams: Promise<{ type?: string }> }) {
-  const { selected, upcoming, previous } = await getSchedule((await searchParams).type);
+  const { selected, upcoming, started, previous } = await getSchedule((await searchParams).type);
 
   return (
     <div className="events-page">
@@ -70,7 +85,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
               aria-current={kind === selected ? "page" : undefined}>{kind}s</Link>
           ))}
         </nav>
-        {!upcoming.length && !previous.length && (
+        {!upcoming.length && !started.length && !previous.length && (
           <div className="event-empty">
             <h2>No {selected ? selected + "s" : "events"} scheduled yet.</h2>
             {selected ? <Link href="/events" scroll={false}>View all events <ArrowRight size={18} aria-hidden /></Link>
@@ -78,7 +93,8 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
           </div>
         )}
         <Schedule title="Upcoming" events={upcoming} />
-        <Schedule title="Already started" events={previous} />
+        <Schedule title="Already started" events={started} />
+        <Schedule title="Previous Events" events={previous} />
       </div>
     </div>
   );

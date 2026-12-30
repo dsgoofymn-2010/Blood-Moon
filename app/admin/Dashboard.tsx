@@ -174,7 +174,10 @@ export function Dashboard({ site, events, requests, accounts }: DashboardProps &
           <div className="admin-row" key={listing.id}>
             <a href={listing.url} target="_blank" rel="noreferrer" className="admin-name">
               {listing.name} <ArrowUpRight size={14} aria-hidden />
-              <small>{listing.type} · {formatPlannedDate(listing.startsAt)} · <time className="whitespace-nowrap">{formatPlannedTime(listing.startsAt)}</time></small>
+              <small>
+                {listing.type} · {formatPlannedDate(listing.startsAt)} · <time className="whitespace-nowrap">{formatPlannedTime(listing.startsAt)}</time>
+                {listing.ended && " · Ended"}
+              </small>
             </a>
             <button aria-label={"Edit " + listing.name} onClick={() => open({ section, listing })}>
               <Pencil size={14} aria-hidden /> Edit
@@ -361,6 +364,10 @@ function EditDialog({ editor, site, events, close }: DashboardProps & {
             </label>
             <label>Start date and time (IST)
               <input type="datetime-local" name="startsAt" defaultValue={listing?.startsAt.slice(0, 16)} required />
+            </label>
+            <label className="event-ended">
+              <input type="checkbox" name="ended" defaultChecked={listing?.ended} />
+              Mark as ended
             </label>
             <label>Redirect URL<input type="url" name="url" defaultValue={listing?.url} placeholder="https://" maxLength={2048} required /></label>
             <label>Description<textarea name="description" defaultValue={listing?.description} maxLength={2000} rows={4} required /></label>

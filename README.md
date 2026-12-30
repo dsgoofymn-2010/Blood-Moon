@@ -98,7 +98,11 @@ Open `/admin` to manage player accounts, members, events, membership requests, c
 - **Requests** shows applications and verified emails. **Approve and publish** grants Member access and adds the profile to **Members** in one transaction. Only the profile is public.
 - **Members** manages public profiles. Manually adding a profile does not grant Google account access. Removing a member removes participation, points and the linked approval, returning the account to **Players**.
 
-In **Events**, choose **Add event** and enter its name, type, start date and time in IST, HTTP or HTTPS redirect URL and description. Publishing makes it visible at `/events`. Use **Edit** to change any field or remove the listing. Each **Open event** link opens the configured destination in a new tab. The homepage CTFtime calendar remains separate.
+In **Events**, choose **Add event** and enter its name, type, start date and time in IST, HTTP or HTTPS redirect URL and description. Publishing makes it visible at `/events`. Use **Edit** to change any field or remove the listing. The homepage CTFtime calendar remains separate.
+
+Everyone can browse events. **Log in to join** takes visitors through Player sign-in and then opens the chosen event. Signed-in Players can use **Join event** directly. Approved Members and admin-only sessions do not grant Player access. Keep the destination out of public descriptions. The event provider controls access to its own website.
+
+When an event finishes, choose **Edit**, check **Mark as ended** and select **Publish**. It moves to **Previous Events** on the same page. Uncheck the box and publish again to return it to **Upcoming** or **Already started**, based on its start time.
 
 ### Vercel setup
 
