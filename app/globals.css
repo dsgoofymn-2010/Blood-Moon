@@ -907,7 +907,7 @@ button:disabled {
 .results a:hover svg { color: #ff4236; transform: translate(2px,-2px); }
 .results a {
   display: grid;
-  grid-template-columns: 13% 1fr auto auto;
+  grid-template-columns: 13% minmax(0, 1fr) auto;
   align-items: center;
   gap: 2rem;
   border-top: 1px solid #302e2d;
@@ -917,7 +917,6 @@ button:disabled {
 .results a:hover { background: #161313; }
 .results a > span:first-child { font: 400 clamp(2rem, 3.65vw, 4rem)/1 var(--font-display); color: #ff4236; }
 .results strong { overflow-wrap: anywhere; font: 500 clamp(1.3rem, 2.2vw, 2.2rem)/1.2 var(--font-sans); letter-spacing: -.025em; }
-.results small { font: 400 1rem var(--font-mono); color: #c1bfbb; }
 .wind-citadel { --shade: linear-gradient(90deg, #050505 0%, #050505ad 40%, transparent 80%); }
 .archive-banner {
   padding-block: clamp(6rem, 10vw, 12rem);
@@ -958,9 +957,6 @@ button:disabled {
   .section-heading p, .about p, .empty-archive p { font-size: 1.05rem; }
   .results a { grid-template-columns: minmax(3.45rem, auto) minmax(0, 1fr) auto; gap: .4rem .75rem; }
   .results strong { font-size: 1.1rem; }
-  .results small { grid-column: 2; font-size: .82rem; }
-  .results svg { grid-area: 1 / 3 / 3; }
-  .results a > span:first-child { grid-row: span 2; }
   .archive-banner {
     padding: 17rem 0 4rem;
     background: #050505;

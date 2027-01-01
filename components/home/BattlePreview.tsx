@@ -3,7 +3,6 @@ import { ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import type { Competition } from "@/data/competitions";
-import { formatInteger } from "@/lib/utils";
 
 export function BattlePreview({ competitions }: { competitions: Competition[] }) {
   const best = [...competitions].sort((a, b) => a.rank - b.rank).slice(0, 3);
@@ -24,7 +23,6 @@ export function BattlePreview({ competitions }: { competitions: Competition[] })
               <a href={event.url} target="_blank" rel="noopener noreferrer">
                 <span>#{event.rank}</span>
                 <strong>{event.name}</strong>
-                <small>{formatInteger(event.points)} pts</small>
                 <ArrowUpRight aria-hidden />
                 <span className="sr-only">Open on CTFtime in a new tab</span>
               </a>
