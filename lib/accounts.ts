@@ -4,7 +4,7 @@ import type { Member } from "@/data/members";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { sql, storageConfigured } from "./storage";
-import { usernameError } from "./player-profile";
+import { memberCategories, usernameError } from "./player-profile";
 
 const sessionCookie = "bloodmoon_account";
 const lifetime = 30 * 24 * 60 * 60;
@@ -37,7 +37,8 @@ export const getAccount = cache(async () => {
   const token = (await cookies()).get(sessionCookie)?.value;
   if (!token || !storageConfigured) return null;
   const [row] = await sql`
-    SELECT a.google_id, a.email, a.username, r.status, r.profile IS NOT NULL AS complete FROM account_sessions s
+    SELECT a.google_id, a.email, a.username, a.favorite_categories, r.status, r.profile IS NOT NULL AS complete
+    FROM account_sessions s
     JOIN accounts a ON a.google_id = s.google_id
     LEFT JOIN membership_requests r ON r.google_id = a.google_id
     WHERE s.digest = ${digest(token)} AND s.expires > ${Date.now()}
@@ -47,6 +48,7 @@ export const getAccount = cache(async () => {
     id: String(row.google_id),
     email: String(row.email),
     username: row.username ? String(row.username) : null,
+    favoriteCategories: memberCategories(String(row.favorite_categories ?? "")),
     isPlayer: row.status !== "approved",
     status: row.status as MembershipRequest["status"] | null,
     needsProfile: row.status === "pending" && !row.complete,
@@ -83,15 +85,19 @@ export async function endAccountSession() {
   jar.delete(sessionCookie);
 }
 
-export async function setPlayerUsername(id: string, form: FormData) {
+export async function updateHunter(id: string, form: FormData, favorites?: string) {
   const username = String(form.get("username") ?? "").trim();
   const error = usernameError(username);
   if (error) return error;
   const previous = String(form.get("previous") ?? "");
+  const previousFavorites = String(form.get("previousFavorites") ?? "");
   try {
+    // Admin renames leave the hunter's category choices untouched.
     const [updated] = await sql`
-      UPDATE accounts SET username = ${username}
+      UPDATE accounts SET username = ${username},
+        favorite_categories = COALESCE(NULLIF(${favorites ?? ""}, ''), favorite_categories)
       WHERE google_id = ${id} AND COALESCE(username, '') = ${previous}
+        AND (${favorites ?? ""} = '' OR COALESCE(favorite_categories, '') = ${previousFavorites})
         AND NOT EXISTS (SELECT 1 FROM membership_requests WHERE google_id = ${id} AND status = 'approved')
       RETURNING google_id
     `;
@@ -102,6 +108,21 @@ export async function setPlayerUsername(id: string, form: FormData) {
     throw error;
   }
   return "";
+}
+
+export async function listHunters() {
+  if (!storageConfigured) return [];
+  const rows = await sql`
+    SELECT a.username, a.favorite_categories
+    FROM accounts a LEFT JOIN membership_requests r ON r.google_id = a.google_id
+    WHERE a.username IS NOT NULL AND a.favorite_categories IS NOT NULL
+      AND (r.status IS NULL OR r.status <> 'approved')
+    ORDER BY lower(a.username)
+  `;
+  return rows.map(row => ({
+    username: String(row.username),
+    categories: memberCategories(String(row.favorite_categories)),
+  }));
 }
 
 export async function listPlayers(): Promise<PlayerAccount[]> {

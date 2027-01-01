@@ -5,10 +5,10 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { callbackPath, flowCookie, googleClient, googleEnabled } from "@/lib/google";
-import { endAccountSession, getAccount, setPlayerUsername } from "@/lib/accounts";
+import { endAccountSession, getAccount, updateHunter } from "@/lib/accounts";
 import { getSite } from "@/lib/site";
 import { joinEventId } from "@/lib/events";
-import { profileConflict, readMotivation, readProfile } from "@/lib/player-profile";
+import { profileConflict, readCategories, readMotivation, readProfile } from "@/lib/player-profile";
 import { sql } from "@/lib/storage";
 
 export async function login(form: FormData) {
@@ -37,10 +37,12 @@ export async function logout() {
   redirect("/account");
 }
 
-export async function saveUsername(_: string | null, form: FormData) {
+export async function saveHunterProfile(_: string | null, form: FormData) {
   const account = await getAccount();
   if (!account) redirect("/account");
-  const error = await setPlayerUsername(account.id, form);
+  const categories = readCategories(form);
+  if (typeof categories === "string") return categories;
+  const error = await updateHunter(account.id, form, categories.join(", "));
   if (!error) revalidatePath("/", "layout");
   return error;
 }

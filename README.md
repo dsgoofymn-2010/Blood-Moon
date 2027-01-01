@@ -57,6 +57,7 @@ All variables are optional for browsing the public site. Copy `.env.example` to 
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Turns into a `mailto:` link |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Server-side Google OAuth web client credentials |
 | `GOOGLE_AUTH_ORIGIN` | Optional origin override for Google sign-in, including the port |
+| `HUNTER_WHATSAPP_URL` | Server-only WhatsApp community invite for signed-in Hunters. Leave empty to hide the link. |
 | `ADMIN_PASSWORD` | Private dashboard password, at least 17 characters |
 | `DATABASE_URL` | Pooled Postgres connection for accounts, sessions, requests and published content on Vercel |
 

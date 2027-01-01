@@ -16,6 +16,15 @@ export function memberCategories(specialization?: string | null) {
   return WRITEUP_CATEGORIES.filter(category => choices?.includes(category));
 }
 
+export function readCategories(form: FormData, required = true) {
+  const choices = new Set(form.getAll("interests"));
+  const categories = WRITEUP_CATEGORIES.filter(category => choices.has(category));
+  if (categories.length !== choices.size || (required && !categories.length)) {
+    return "Choose at least one listed CTF category.";
+  }
+  return categories;
+}
+
 export function readMotivation(form: FormData, required = true) {
   const motivation = field(form, "motivation");
   if ((required && !motivation) || motivation.length > 1000) {
@@ -27,12 +36,9 @@ export function readMotivation(form: FormData, required = true) {
 export function readProfile(form: FormData): (Member & { specialization: string }) | string;
 export function readProfile(form: FormData, current: Member | undefined): Member | string;
 export function readProfile(form: FormData, current?: Member): Member | string {
-  const choices = new Set(form.getAll("interests"));
-  const categories = WRITEUP_CATEGORIES.filter(category => choices.has(category));
   const currentCategories = memberCategories(current?.specialization);
-  if (categories.length !== choices.size || (!categories.length && (!current || currentCategories.length))) {
-    return "Choose at least one listed CTF category.";
-  }
+  const categories = readCategories(form, !current || currentCategories.length > 0);
+  if (typeof categories === "string") return categories;
   // Keep older free-text specialties when an edit leaves the recognized categories alone.
   const specialization = current && categories.join(", ") === currentCategories.join(", ")
     ? current.specialization

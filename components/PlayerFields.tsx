@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Member } from "@/data/members";
-import { WRITEUP_CATEGORIES } from "@/data/writeups";
+import { WRITEUP_CATEGORIES, type WriteupCategory } from "@/data/writeups";
 import { memberCategories } from "@/lib/player-profile";
 import "./membership-fields.css";
 
@@ -12,14 +12,45 @@ const links = [
   ["website", "Personal website", "https://example.com"],
 ] as const;
 
-export function PlayerFields({ player, username, motivation, motivationRequired = true, pending }: {
+export function CategoryPicker({ selected, onChange, pending, required = true, label = "CTF categories" }: {
+  selected: WriteupCategory[];
+  onChange: (categories: WriteupCategory[]) => void;
+  pending?: boolean;
+  required?: boolean;
+  label?: string;
+}) {
+  return (
+    <fieldset className="ctf-categories" disabled={pending}>
+      <legend>{label} <span>Choose one or more</span></legend>
+      <div>
+        {WRITEUP_CATEGORIES.map((category, index) => (
+          <label key={category}>
+            <input
+              type="checkbox"
+              name="interests"
+              value={category}
+              checked={selected.includes(category)}
+              required={index === 0 && !selected.length && required}
+              onChange={({ target: { checked } }) => onChange(WRITEUP_CATEGORIES.filter(item =>
+                item === category ? checked : selected.includes(item)))}
+            />
+            {category}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+export function PlayerFields({ player, username, favorites, motivation, motivationRequired = true, pending }: {
   player?: Member;
   username?: string;
+  favorites?: WriteupCategory[];
   motivation?: string;
   motivationRequired?: boolean;
   pending?: boolean;
 }) {
-  const initialCategories = memberCategories(player?.specialization);
+  const initialCategories = player ? memberCategories(player.specialization) : favorites ?? [];
   const [selected, setSelected] = useState(initialCategories);
 
   return (
@@ -33,26 +64,8 @@ export function PlayerFields({ player, username, motivation, motivationRequired 
           <label>Display name (optional)
             <input name="name" defaultValue={player?.name ?? ""} maxLength={60} />
           </label>
-          <fieldset className="ctf-categories" disabled={pending}>
-            <legend>CTF categories <span>Choose one or more</span></legend>
-            <div>
-              {WRITEUP_CATEGORIES.map((category, index) => (
-                <label key={category}>
-                  <input
-                    type="checkbox"
-                    name="interests"
-                    value={category}
-                    checked={selected.includes(category)}
-                    required={index === 0 && !selected.length && (!player || initialCategories.length > 0)}
-                    onChange={({ target: { checked } }) => setSelected(current => checked
-                      ? [...current, category]
-                      : current.filter(item => item !== category))}
-                  />
-                  {category}
-                </label>
-              ))}
-            </div>
-          </fieldset>
+          <CategoryPicker selected={selected} onChange={setSelected} pending={pending}
+            required={!player || initialCategories.length > 0} />
           <label>Public bio (optional)
             <textarea name="bio" defaultValue={player?.bio ?? ""} maxLength={500} rows={4} />
           </label>

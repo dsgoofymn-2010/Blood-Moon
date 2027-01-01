@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { getMemberBySlug, type Member } from "@/data/members";
 import { endSession, isAdmin, startSession } from "@/lib/admin";
 import { sql, statement } from "@/lib/storage";
-import { setPlayerUsername } from "@/lib/accounts";
+import { updateHunter } from "@/lib/accounts";
 import { profileConflict, readMotivation, readProfile } from "@/lib/player-profile";
 import { eventTypes } from "@/lib/events";
 import { safeExternalUrl } from "@/lib/utils";
@@ -29,7 +29,7 @@ function field(form: FormData, key: string) {
 
 export async function editPlayerUsername(form: FormData) {
   if (!(await isAdmin())) return "Session expired. Reload to sign in again.";
-  const error = await setPlayerUsername(field(form, "original"), form);
+  const error = await updateHunter(field(form, "original"), form);
   if (!error) revalidatePath("/", "layout");
   return error;
 }

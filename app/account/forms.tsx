@@ -3,9 +3,11 @@
 import { useActionState, useState, useTransition, type FormEvent } from "react";
 import { useFormStatus } from "react-dom";
 import { ArrowRight } from "lucide-react";
-import { PlayerFields } from "@/components/PlayerFields";
+import Link from "next/link";
+import { CategoryPicker, PlayerFields } from "@/components/PlayerFields";
+import type { WriteupCategory } from "@/data/writeups";
 import { AdminPasswordForm } from "../admin/AdminPasswordForm";
-import { applyForMembership, login, saveUsername } from "./actions";
+import { applyForMembership, login, saveHunterProfile } from "./actions";
 
 function GoogleButton({ enabled }: { enabled: boolean }) {
   const { pending } = useFormStatus();
@@ -57,7 +59,7 @@ export function AccountLogin({ enabled, event, children }: {
           <input type="hidden" name="mode" value={mode === "Member" ? "member" : "player"} />
           <p aria-live="polite">{mode === "Member"
             ? "Use the Google account approved for your Blood Moon membership."
-            : "Sign in to choose a username and explore Blood Moon. You can request membership anytime."}</p>
+            : "Sign in to choose your Hunter username and favorite CTF categories. You can request membership anytime."}</p>
           <GoogleButton enabled={enabled} />
           {children}
         </form>
@@ -66,26 +68,31 @@ export function AccountLogin({ enabled, event, children }: {
   );
 }
 
-export function UsernameForm({ username }: { username: string | null }) {
+type HunterProfile = { username: string | null; favorites: WriteupCategory[] };
+
+export function HunterForm({ username, favorites }: HunterProfile) {
   const [value, setValue] = useState(username ?? "");
-  const [error, save, pending] = useActionState(saveUsername, null);
-  const unchanged = value.trim() === (username ?? "");
+  const [selected, setSelected] = useState(favorites);
+  const [error, save, pending] = useActionState(saveHunterProfile, null);
+  const unchanged = value.trim() === (username ?? "") && selected.join() === favorites.join();
   return (
-    <form action={save} className="username-form">
+    <form action={save} className="membership-fields hunter-form">
       <input type="hidden" name="previous" value={username ?? ""} />
-      <label htmlFor="username">Hunter username</label>
-      <div>
-        <input id="username" name="username" required maxLength={32} autoComplete="nickname"
+      <input type="hidden" name="previousFavorites" value={favorites.join(", ")} />
+      <label>Hunter username
+        <input name="username" required maxLength={32} autoComplete="nickname" readOnly={pending}
           placeholder="Choose a username" value={value} onChange={event => setValue(event.target.value)} />
-        <button disabled={pending || unchanged} className="btn btn--primary">{pending ? "Saving…" : "Save"}</button>
-      </div>
+      </label>
+      <CategoryPicker label="Favorite CTF categories" selected={selected} onChange={setSelected} pending={pending} />
+      <p>Your username and favorites will appear on the public <Link href="/hunters">Hunters page</Link>.</p>
+      <button disabled={pending || unchanged} className="btn btn--primary">{pending ? "Saving…" : "Save profile"}</button>
       {error && !unchanged && <p role="alert">{error}</p>}
-      {!pending && unchanged && error === "" && <p role="status">Username saved.</p>}
+      {!pending && unchanged && error === "" && <p role="status">Hunter profile saved.</p>}
     </form>
   );
 }
 
-export function MembershipForm({ username }: { username: string | null }) {
+export function MembershipForm({ username, favorites }: HunterProfile) {
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
 
@@ -104,7 +111,7 @@ export function MembershipForm({ username }: { username: string | null }) {
 
   return (
     <form className="membership-form" method="post" onSubmit={submit}>
-      <PlayerFields username={username ?? ""} pending={pending} />
+      <PlayerFields username={username ?? ""} favorites={favorites} pending={pending} />
       {error && <p role="alert">{error}</p>}
       <button disabled={pending} className="btn btn--primary">
         {pending ? "Sending…" : "Request membership"} <ArrowRight size={17} aria-hidden />

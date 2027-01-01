@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, LogOut } from "lucide-react";
+import { ArrowRight, ArrowUpRight, LogOut, MessageCircle } from "lucide-react";
 import { getAccount } from "@/lib/accounts";
 import { getSite } from "@/lib/site";
 import { joinEventId } from "@/lib/events";
 import { redirect } from "next/navigation";
 import { googleEnabled } from "@/lib/google";
 import { logout } from "./actions";
-import { AccountLogin, MembershipForm, UsernameForm } from "./forms";
+import { AccountLogin, HunterForm, MembershipForm } from "./forms";
 import "./account.css";
 
 export const metadata: Metadata = {
@@ -17,6 +17,7 @@ export const metadata: Metadata = {
 
 export default async function AccountPage({ searchParams }: { searchParams: Promise<{ error?: string; membership?: string; join?: string }> }) {
   const account = await getAccount();
+  const communityUrl = account?.isPlayer ? process.env.HUNTER_WHATSAPP_URL?.trim() : undefined;
   const { error, membership, join } = await searchParams;
   const eventId = joinEventId(join);
   const event = eventId && (await getSite()).events.find(item => item.id === eventId && !item.ended);
@@ -35,7 +36,19 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
               <p>{account.email}</p>
               <form action={logout}><button>Sign out <LogOut size={16} aria-hidden /></button></form>
             </div>
-            {!member && !applying && <UsernameForm username={account.username} />}
+            {communityUrl?.startsWith("https://chat.whatsapp.com/") && (
+              <a
+                className="hunter-community"
+                href={communityUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <MessageCircle size={21} aria-hidden />
+                Join the Blood Moon WhatsApp community
+                <ArrowUpRight size={18} aria-hidden />
+              </a>
+            )}
+            {!member && !applying && <HunterForm username={account.username} favorites={account.favoriteCategories} />}
             {member ? (
               <p role="status">Your membership is active. You can now use the Member login with this Google account.</p>
             ) : pending ? (
@@ -48,7 +61,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
                 <h2>Become a member</h2>
                 {account.needsProfile && <p role="status">Complete your public profile so the team can review your earlier request.</p>}
                 <p>Once approved, your profile and links will appear under Members. Your email and reason for joining stay private.</p>
-                <MembershipForm username={account.username} />
+                <MembershipForm username={account.username} favorites={account.favoriteCategories} />
               </>
             ) : (
               <>

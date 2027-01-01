@@ -19,6 +19,7 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { key: "home", label: "Home", href: "/#home" },
   { key: "members", label: "Members", href: "/#members" },
+  { key: "hunters", label: "Hunters", href: "/hunters" },
   { key: "achievements", label: "Results", href: "/achievements" },
   { key: "writeups", label: "Writeups", href: "/writeups" },
   { key: "events", label: "Events", href: "/events" },
@@ -151,13 +152,7 @@ export function Navbar({ accountLabel, membership }: {
     };
   }, [menuOpen]);
 
-  const routeKey = pathname.startsWith("/achievements")
-    ? "achievements"
-    : pathname.startsWith("/writeups")
-      ? "writeups"
-      : pathname.startsWith("/members")
-        ? "members"
-        : pathname === "/events" ? "events" : "";
+  const routeKey = pathname.split("/")[1];
   const activeKey = isHome ? activeSection : routeKey;
   const solid = scrolled || !isHome || menuOpen;
 
@@ -182,7 +177,7 @@ export function Navbar({ accountLabel, membership }: {
         <div className="container-shell flex h-[var(--nav-height)] items-center justify-between gap-2">
           <Logo />
 
-          <nav aria-label="Primary" className="hidden items-center gap-3 lg:flex xl:gap-7">
+          <nav aria-label="Primary" className={`hidden items-center gap-3 lg:flex ${membership ? "xl:gap-4 2xl:gap-7" : "xl:gap-7"}`}>
             {NAV_ITEMS.map((item) => {
               const isActive = item.key === activeKey;
               return (

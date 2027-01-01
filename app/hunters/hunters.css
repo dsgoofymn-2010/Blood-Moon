@@ -1,0 +1,36 @@
+.hunters-page {
+  min-height: 85svh;
+  padding: var(--nav-height) 0 6rem;
+  font-family: var(--font-sans);
+}
+.hunters-page header {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: clamp(16rem, 26vw, 30rem);
+}
+.hunters-page .wind-citadel {
+  height: 100%;
+  --shade: linear-gradient(90deg, #000 2%, #000a 35%, transparent 80%),
+    linear-gradient(transparent 65%, #000);
+}
+.hunters-page h1 { font-size: clamp(4.5rem, 10vw, 11rem); }
+.hunter-list { border-bottom: 1px solid var(--border); }
+.hunter-list li {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 2rem;
+  padding-block: 1.5rem;
+  border-top: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.hunter-list strong { font-size: clamp(1.3rem, 2vw, 1.8rem); font-weight: 500; }
+.hunter-list li > span { color: #c1bfbe; text-align: right; }
+@media (max-width: 760px) {
+  .hunters-page header { align-items: end; padding-bottom: 1.5rem; }
+  .hunters-page .wind-citadel { --shade: linear-gradient(transparent 30%, #000); }
+  .hunter-list li { grid-template-columns: 1fr; gap: .25rem; padding-block: 1.1rem; }
+  .hunter-list li > span { text-align: left; }
+}
