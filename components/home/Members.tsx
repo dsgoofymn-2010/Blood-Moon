@@ -20,6 +20,14 @@ export function Members({ site }: { site: SiteContent }) {
             Team on CTFtime <ArrowUpRight size={16} aria-hidden />
           </a>
         </div>
+        <div className="roster-columns" aria-hidden="true">
+          <span className="player-identity">
+            <span>Username</span>
+            {players.some(player => player.name) && <span>Name</span>}
+          </span>
+          <span>CTFs</span>
+          <span>Points</span>
+        </div>
         <ul className="player-list">
           {players.map(player => {
             const record = getPlayerRecord(player, events, participation);
@@ -29,27 +37,25 @@ export function Members({ site }: { site: SiteContent }) {
                 <PlayerDisclosure>
                   <summary>
                     <span className="player-identity">
-                      <strong>{player.name || player.username}</strong>
-                      {player.name && <small>@{player.username}</small>}
+                      <strong>{player.username}</strong>
+                      {player.name && <small>{player.name}</small>}
                     </span>
-                    <small>
-                      {count ? (
-                        <>
-                          {count} {count === 1 ? "CTF" : "CTFs"}
-                          {record.total !== null && ` · ${formatInteger(record.total)} pts`}
-                        </>
-                      ) : player.specialization || "CTFtime #" + player.profileUrl.split("/").pop()}
-                    </small>
-                    <ChevronDown size={20} aria-hidden />
+                    <span>{count}<span className="sr-only">{count === 1 ? " CTF" : " CTFs"}</span></span>
+                    <span>{record.total === null
+                      ? <><span aria-hidden>—</span><span className="sr-only">No points recorded</span></>
+                      : <>{formatInteger(record.total)}<span className="sr-only"> points</span></>}</span>
+                    <ChevronDown size={19} aria-hidden />
                   </summary>
                   <div className="player-details">
-                    {player.specialization && count > 0 && <p>{player.specialization}</p>}
+                    {player.specialization && <p>{player.specialization}</p>}
                     {player.bio && <p>{player.bio}</p>}
-                    <PlayerLinks player={player} />
+                    <div className="player-actions">
+                      <PlayerLinks player={player} />
+                      <SmartLink href={getMemberPageHref(player)} className="link-arrow">
+                        Full profile <ArrowUpRight size={16} aria-hidden />
+                      </SmartLink>
+                    </div>
                     <PlayerHistory record={record} />
-                    <SmartLink href={getMemberPageHref(player)} className="link-arrow">
-                      Full profile <ArrowUpRight size={16} aria-hidden />
-                    </SmartLink>
                   </div>
                 </PlayerDisclosure>
               </li>

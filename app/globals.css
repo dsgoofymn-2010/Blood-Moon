@@ -346,8 +346,7 @@ button:disabled {
   .player-profile > div, .scoreboard-table tbody tr, .scoreboard-mobile li {
     animation: section-in .25s var(--ease-out-quart) backwards;
   }
-  .player-identity, .results strong { transition: transform .24s var(--ease-out-quart); }
-  .player-list summary:is(:hover, :focus-visible) .player-identity,
+  .results strong { transition: transform .24s var(--ease-out-quart); }
   .results a:is(:hover, :focus-visible) strong { transform: translateX(.45rem); }
   .player-list summary::before {
     content: "";
@@ -1054,90 +1053,131 @@ button:disabled {
 /* Members                                                             */
 /* ------------------------------------------------------------------ */
 .roster {
-  display: grid;
-  grid-template-columns: 32% minmax(0, 1fr);
-  align-items: start;
-  gap: 7%;
+  --roster-tracks: minmax(0, 1fr) 12% 16% 1.5rem;
+  --roster-gap: clamp(1.5rem, 5vw, 5.5rem);
+  font-family: var(--font-sans);
 }
-.roster-heading { position: sticky; top: calc(var(--nav-height) + 1rem); }
+.roster-heading, .player-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 1.5rem;
+  flex-wrap: wrap;
+}
+.roster-heading { margin-bottom: clamp(1.5rem, 3.5vw, 3.5rem); }
 .roster h2 sup {
   color: var(--color-crimson);
   vertical-align: top;
   top: .15em;
   font: 500 .34em var(--font-sans);
 }
-.roster-heading .link-arrow { margin-top: 1.4rem; }
+.roster .link-arrow { min-height: 44px; }
+.roster-columns, .player-list summary {
+  display: grid;
+  grid-template-columns: var(--roster-tracks);
+  column-gap: var(--roster-gap);
+  align-items: center;
+  text-align: right;
+}
+.roster-columns {
+  padding-bottom: .9rem;
+  color: #aaa;
+  font: 500 .8125rem/1.4 var(--font-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.roster-columns > :first-child, .player-identity { text-align: left; }
+.player-list { border-bottom: 1px solid #303030; }
 .player-list summary::-webkit-details-marker { display: none; }
 .player-list summary {
   list-style: none;
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 1.4rem;
-  padding: 1.5rem .15rem;
-  min-height: 5.6rem;
-  border-top: 1px solid #2c2c2c;
+  padding-block: .9rem;
+  min-height: clamp(4.5rem, 5.8vw, 5.5rem);
+  border-top: 1px solid #303030;
   transition: color .2s;
 }
-.player-identity strong {
-  display: block;
-  font: 500 clamp(1.2rem, 2vw, 1.8rem)/1.2 var(--font-sans);
-  letter-spacing: -.03em;
+.player-identity {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: baseline;
+  gap: .25rem 1.25rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
-.player-list span { overflow-wrap: anywhere; }
-.player-identity { flex: 1; min-width: 0; }
-.player-list summary > small { max-width: 40%; text-align: right; }
-.player-list small { display: block; color: #b5b5b5; font-size: .95rem; }
-.player-list svg { color: #bdbdbd; flex-shrink: 0; transition: transform .25s; }
-.player-list summary:focus-visible,
-.player-list summary:hover,
-.player-list summary:hover svg { color: #ff5248; }
+.player-identity strong {
+  font: 600 clamp(1.375rem, 2vw, 2rem)/1.2 var(--font-sans);
+  letter-spacing: -.025em;
+}
+.player-identity small { color: #aaa; font-size: .9375rem; line-height: 1.35; }
+.player-list summary > span:not(.player-identity) {
+  font: 400 clamp(.95rem, 1.2vw, 1.125rem)/1.4 var(--font-mono);
+  color: #dedede;
+  overflow-wrap: anywhere;
+}
+.player-list summary > svg { justify-self: end; color: #bbb; transition: transform .25s, color .2s; }
+.player-list summary:is(:hover,:focus-visible),
+.player-list summary:is(:hover,:focus-visible) > svg,
 .player-list details[open] summary { color: #ff665c; }
-.player-list details[open] summary svg { transform: rotate(180deg); color: inherit; }
-.player-details { padding: 0 .2rem 1.8rem; overflow-wrap: anywhere; }
-.player-details > p { color: #ccc; white-space: pre-line; margin-bottom: .8rem; }
-.player-details .profile-links { margin-top: 0; }
-.player-details .link-arrow { margin-top: 1.2rem; }
-.player-details .link-arrow svg { color: inherit; }
+.player-list details[open] summary > svg { transform: rotate(180deg); color: inherit; }
+.player-details { padding-bottom: 2rem; overflow-wrap: anywhere; }
+.player-details > p { max-width: 65ch; color: #ccc; white-space: pre-line; margin-bottom: .65rem; }
+.player-actions .profile-links { margin: 0; }
+.player-actions .link-arrow { color: #ff665c; }
+.player-actions .link-arrow:hover { color: white; }
 @media (prefers-reduced-motion: no-preference) {
   .player-list details[open] .player-details { animation: section-in .2s ease-out; }
 }
 
 .member-page {
-  min-height: 76svh;
-  padding-block: calc(var(--nav-height) + clamp(2.5rem, 5vw, 5rem)) clamp(4.5rem, 7vw, 7rem);
-  max-width: 89rem;
+  min-height: 85svh;
+  padding-block: calc(var(--nav-height) + 1.5rem) clamp(4.5rem, 7vw, 7rem);
   overflow-wrap: anywhere;
-}
-.member-page h1 {
   font-family: var(--font-sans);
-  line-height: 1.16;
-  letter-spacing: -.05em;
-  font-weight: 600;
-  font-size: clamp(2.05rem, 4vw, 3.75rem);
 }
-.member-page .sub { color: #b9b9b9; margin-top: .8rem; line-height: 1.6; }
-.profile-nav { display: flex; justify-content: space-between; gap: .5rem; }
+.profile-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .5rem;
+  position: relative;
+  z-index: 1;
+}
+.profile-nav .link-arrow { min-height: 44px; font-size: .8125rem; }
 .player-profile {
   position: relative;
   isolation: isolate;
   display: flex;
   align-items: center;
-  min-height: 56svh;
-  padding-block: 4rem;
+  min-height: clamp(25rem, 38vw, 42rem);
+  padding-block: 3.5rem;
 }
 .player-profile::before {
   content: "";
   position: absolute;
-  inset: 0;
+  top: 50%;
+  height: clamp(24rem, 41vw, 56rem);
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100vw;
   z-index: -1;
-  background: url(/images/hero-blood-moon.webp) right center / auto 100% no-repeat;
-  mask-image: linear-gradient(to right, transparent 38%, black 73%);
+  background: url(/images/summit.webp) 76% center / cover no-repeat;
+  mask-image: linear-gradient(90deg, transparent 3%, #0003 41%, black 68%),
+    linear-gradient(transparent, black 16%, black 66%, transparent);
+  mask-composite: intersect;
 }
-.player-profile > div { max-width: 53%; }
-.player-profile .sub { white-space: pre-line; max-width: 56ch; }
-.player-profile h1 { margin-top: 1.5rem; }
-.player-focus { font-size: 1.25rem; margin-block: 1rem; }
+.player-profile > div { width: 51%; }
+.member-page h1 {
+  line-height: 1.07;
+  letter-spacing: -.045em;
+  font-weight: 600;
+  font-size: clamp(2.5rem, 5.25vw, 6rem);
+}
+.player-name { color: #bbb; font-size: clamp(1rem, 1.25vw, 1.125rem); margin-top: .6rem; }
+.player-focus { color: #ff756b; font-size: 1.1rem; margin-top: 1.25rem; }
+.player-profile .sub { color: #ddd; margin-top: 1rem; white-space: pre-line; max-width: 56ch; }
+.member-page .player-history { position: relative; margin-top: 1.5rem; }
+
 .profile-links {
   display: flex;
   justify-content: flex-start;
@@ -1181,22 +1221,39 @@ button:disabled {
   .history-group a { flex: 1 1 55%; }
 }
 
-@media (max-width: 900px) {
-  .roster { gap: 5%; }
-  .player-list summary { gap: .7rem; }
+@media (max-width: 1040px) {
+  .player-identity { grid-template-columns: minmax(0, 1fr); }
+  .roster-columns .player-identity span + span { display: none; }
+}
+@media (max-width: 850px) {
+  .roster { --roster-tracks: minmax(0, 1fr) 3rem 6.25rem 1.25rem; --roster-gap: 1.25rem; }
+  .member-page { padding-top: calc(var(--nav-height) + .75rem); }
+  .player-profile { min-height: 21rem; }
+  .player-profile::before { height: 22rem; }
+  .member-page h1 { font-size: clamp(2rem, 5vw, 2.8rem); }
 }
 @media (max-width: 700px) {
-  .roster { display: block; }
-  .roster-heading { position: static; margin-bottom: 2rem; }
-  .roster-heading .link-arrow { margin-top: .8rem; }
-  .player-profile { min-height: 56svh; }
-  .player-profile > div { max-width: 100%; }
-  .player-profile::before { opacity: .36; mask-image: none; background-size: cover; background-position: 73% center; }
-  .player-profile .origin { justify-content: flex-start; }
-  .player-list summary > small { font-size: .8rem; }
-  .profile-nav .link-arrow { font-size: .8rem; min-height: 44px; }
+  .roster { --roster-tracks: minmax(0, 1fr) 2.35rem 4.25rem 1.25rem; --roster-gap: clamp(.65rem, 3.5vw, 1rem); }
+  .roster-heading { gap: .25rem 1rem; }
+  .roster-heading .link-arrow { font-size: .8125rem; letter-spacing: .04em; }
+  .roster-columns { letter-spacing: .04em; padding-bottom: .6rem; }
+  .player-identity strong { font-size: clamp(1.0625rem, 5.2vw, 1.375rem); }
+  .player-identity small { font-size: .875rem; }
+  .player-list summary > span:not(.player-identity) { font-size: .875rem; }
+  .profile-nav .link-arrow { letter-spacing: .045em; gap: .35rem; }
+  .player-profile { padding: clamp(13rem, 64vw, 20rem) 0 1rem; }
+  .player-profile::before {
+    top: 0;
+    transform: translateX(-50%);
+    height: clamp(15rem, 72vw, 23rem);
+    background-position: 96% center;
+    mask-image: linear-gradient(transparent, black 16%, black 58%, transparent 96%);
+    mask-composite: add;
+  }
+  .player-profile > div { width: 100%; }
+  .member-page h1 { font-size: clamp(2rem, 9vw, 3rem); }
+  .player-profile .profile-links { margin-top: 1rem; }
   .archive-page .origin { justify-content: flex-start; }
-  .player-list summary { min-height: 4.8rem; padding-block: 1rem; }
 }
 
 /* ------------------------------------------------------------------ */

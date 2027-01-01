@@ -27,16 +27,15 @@ export default async function MemberPage({ params }: Props) {
           <Link className="link-arrow" href={getMemberPageHref(next)}>Next member <ArrowRight size={17} /></Link>
         )}
       </nav>
-      <div className="player-profile">
+      <header className="player-profile">
         <div>
-          <p className="origin">Bl0odM0on <span>/</span> Member</p>
-          <h1>{member.name || member.username}</h1>
-          {member.name && <p className="sub">@{member.username}</p>}
+          <h1>{member.username}</h1>
+          {member.name && <p className="player-name">{member.name}</p>}
           {member.specialization && <p className="player-focus">{member.specialization}</p>}
           {member.bio && <p className="sub">{member.bio}</p>}
           <PlayerLinks player={member} />
         </div>
-      </div>
+      </header>
       <PlayerHistory record={getPlayerRecord(member, listTeamEvents(site), site.participation)} />
     </div>
   );
