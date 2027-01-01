@@ -45,8 +45,13 @@ export function PlayerHistory({ record }: { record: ReturnType<typeof getPlayerR
   return (
     <div className="player-history">
       <div className="history-heading">
-        <h3>CTF participation</h3>
-        {total !== null && <strong>{formatInteger(total)} total pts</strong>}
+        <h2>CTF participation</h2>
+        {entries.length > 0 && (
+          <strong>
+            {entries.length} {entries.length === 1 ? "CTF" : "CTFs"}
+            {total !== null && ` · ${formatInteger(total)} total pts`}
+          </strong>
+        )}
       </div>
       {!entries.length && <p>No CTFs recorded yet.</p>}
       {(["Upcoming", "Recent competitions"] as const).map(group => {
@@ -54,7 +59,7 @@ export function PlayerHistory({ record }: { record: ReturnType<typeof getPlayerR
         if (!matches.length) return null;
         return (
           <div className="history-group" key={group}>
-            <h4>{group}</h4>
+            <h3>{group}</h3>
             <ul>
               {matches.map(entry => (
                 <li key={entry.url}>
