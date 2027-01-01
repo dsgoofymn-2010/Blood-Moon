@@ -37,8 +37,8 @@ export function Members({ players }: { players: Member[] }) {
                   {player.bio && <p>{player.bio}</p>}
                   <div className="player-actions">
                     <PlayerLinks player={player} />
-                    <SmartLink href={getMemberPageHref(player)} className="link-arrow">
-                      Full profile <ArrowUpRight size={16} aria-hidden />
+                    <SmartLink href={getMemberPageHref(player)} className="btn">
+                      Full profile <ArrowUpRight size={18} aria-hidden />
                     </SmartLink>
                   </div>
                 </div>

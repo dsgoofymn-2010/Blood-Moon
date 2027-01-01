@@ -1110,8 +1110,8 @@ button:disabled {
 .player-details { padding-bottom: 2rem; overflow-wrap: anywhere; }
 .player-details > p { max-width: 65ch; color: #ccc; white-space: pre-line; margin-bottom: .65rem; }
 .player-actions .profile-links { margin: 0; }
-.player-actions .link-arrow { color: #ff665c; }
-.player-actions .link-arrow:hover { color: white; }
+.player-actions .btn { background: var(--color-crimson); color: #080808; font-weight: 700; font-size: 1rem; }
+.player-actions .btn:is(:hover, :focus-visible) { background: #ff796f; }
 @media (prefers-reduced-motion: no-preference) {
   .player-list details[open] .player-details { animation: section-in .2s ease-out; }
 }
@@ -1222,6 +1222,7 @@ button:disabled {
   .roster-columns { letter-spacing: .04em; padding-bottom: .6rem; }
   .player-identity strong { font-size: clamp(1.0625rem, 5.2vw, 1.375rem); }
   .player-identity small { font-size: .875rem; }
+  .player-actions .btn { width: 100%; }
   .profile-nav .link-arrow { letter-spacing: .045em; gap: .35rem; }
   .player-profile { padding: clamp(13rem, 64vw, 20rem) 0 1rem; }
   .player-profile::before {
