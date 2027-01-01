@@ -29,7 +29,7 @@ export default async function HomePage() {
   return (
     <>
       <Hero tagline={site.tagline} playerCount={site.players.length} results={site.results} />
-      <Members site={site} />
+      <Members players={site.players} />
       <About about={site.about} />
       <Arsenal writeups={arsenalWriteups} />
       <BattlePreview competitions={site.results} />

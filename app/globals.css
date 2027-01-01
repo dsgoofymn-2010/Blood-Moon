@@ -1053,8 +1053,6 @@ button:disabled {
 /* Members                                                             */
 /* ------------------------------------------------------------------ */
 .roster {
-  --roster-tracks: minmax(0, 1fr) 12% 16% 1.5rem;
-  --roster-gap: clamp(1.5rem, 5vw, 5.5rem);
   font-family: var(--font-sans);
 }
 .roster-heading, .player-actions {
@@ -1074,10 +1072,9 @@ button:disabled {
 .roster .link-arrow { min-height: 44px; }
 .roster-columns, .player-list summary {
   display: grid;
-  grid-template-columns: var(--roster-tracks);
-  column-gap: var(--roster-gap);
+  grid-template-columns: minmax(0, 1fr) 1.5rem;
+  column-gap: 1rem;
   align-items: center;
-  text-align: right;
 }
 .roster-columns {
   padding-bottom: .9rem;
@@ -1086,7 +1083,6 @@ button:disabled {
   letter-spacing: .12em;
   text-transform: uppercase;
 }
-.roster-columns > :first-child, .player-identity { text-align: left; }
 .player-list { border-bottom: 1px solid #303030; }
 .player-list summary::-webkit-details-marker { display: none; }
 .player-list summary {
@@ -1110,11 +1106,6 @@ button:disabled {
   letter-spacing: -.025em;
 }
 .player-identity small { color: #aaa; font-size: .9375rem; line-height: 1.35; }
-.player-list summary > span:not(.player-identity) {
-  font: 400 clamp(.95rem, 1.2vw, 1.125rem)/1.4 var(--font-mono);
-  color: #dedede;
-  overflow-wrap: anywhere;
-}
 .player-list summary > svg { justify-self: end; color: #bbb; transition: transform .25s, color .2s; }
 .player-list summary:is(:hover,:focus-visible),
 .player-list summary:is(:hover,:focus-visible) > svg,
@@ -1195,7 +1186,6 @@ button:disabled {
 }
 .profile-links a svg, .profile-links a:hover, .player-history a:hover { color: #ff665c; }
 .player-history { font-family: var(--font-sans); }
-.player-details .player-history { margin-top: 1rem; }
 .history-heading, .history-group li {
   display: flex;
   align-items: center;
@@ -1226,20 +1216,17 @@ button:disabled {
   .roster-columns .player-identity span + span { display: none; }
 }
 @media (max-width: 850px) {
-  .roster { --roster-tracks: minmax(0, 1fr) 3rem 6.25rem 1.25rem; --roster-gap: 1.25rem; }
   .member-page { padding-top: calc(var(--nav-height) + .75rem); }
   .player-profile { min-height: 21rem; }
   .player-profile::before { height: 22rem; }
   .member-page h1 { font-size: clamp(2rem, 5vw, 2.8rem); }
 }
 @media (max-width: 700px) {
-  .roster { --roster-tracks: minmax(0, 1fr) 2.35rem 4.25rem 1.25rem; --roster-gap: clamp(.65rem, 3.5vw, 1rem); }
   .roster-heading { gap: .25rem 1rem; }
   .roster-heading .link-arrow { font-size: .8125rem; letter-spacing: .04em; }
   .roster-columns { letter-spacing: .04em; padding-bottom: .6rem; }
   .player-identity strong { font-size: clamp(1.0625rem, 5.2vw, 1.375rem); }
   .player-identity small { font-size: .875rem; }
-  .player-list summary > span:not(.player-identity) { font-size: .875rem; }
   .profile-nav .link-arrow { letter-spacing: .045em; gap: .35rem; }
   .player-profile { padding: clamp(13rem, 64vw, 20rem) 0 1rem; }
   .player-profile::before {
