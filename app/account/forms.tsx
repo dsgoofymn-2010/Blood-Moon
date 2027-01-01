@@ -22,18 +22,18 @@ function GoogleButton({ enabled }: { enabled: boolean }) {
   );
 }
 
-const modes = ["Player", "Member", "Admin"] as const;
+const modes = ["Hunter", "Member", "Admin"] as const;
 
 export function AccountLogin({ enabled, event, children }: {
   enabled: boolean;
   event?: { id: string; name: string };
   children: React.ReactNode;
 }) {
-  const [mode, setMode] = useState<typeof modes[number]>("Player");
+  const [mode, setMode] = useState<typeof modes[number]>("Hunter");
   if (event) return (
     <form action={login} className="mt-6">
       <input type="hidden" name="join" value={event.id} />
-      <p>Log in as a Player to join <strong>{event.name}</strong>. After sign-in, the event site will open.</p>
+      <p>Log in as a Hunter to join <strong>{event.name}</strong>. After sign-in, the event site will open.</p>
       <GoogleButton enabled={enabled} />
       {children}
     </form>
@@ -54,7 +54,7 @@ export function AccountLogin({ enabled, event, children }: {
         <AdminPasswordForm />
       ) : (
         <form action={login}>
-          <input type="hidden" name="mode" value={mode.toLowerCase()} />
+          <input type="hidden" name="mode" value={mode === "Member" ? "member" : "player"} />
           <p aria-live="polite">{mode === "Member"
             ? "Use the Google account approved for your Blood Moon membership."
             : "Sign in to choose a username and explore Blood Moon. You can request membership anytime."}</p>
@@ -73,7 +73,7 @@ export function UsernameForm({ username }: { username: string | null }) {
   return (
     <form action={save} className="username-form">
       <input type="hidden" name="previous" value={username ?? ""} />
-      <label htmlFor="username">Player username</label>
+      <label htmlFor="username">Hunter username</label>
       <div>
         <input id="username" name="username" required maxLength={32} autoComplete="nickname"
           placeholder="Choose a username" value={value} onChange={event => setValue(event.target.value)} />

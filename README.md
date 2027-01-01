@@ -67,8 +67,8 @@ Every social link is **hidden everywhere** while its variable is empty or unset.
 | Route | Description |
 | --- | --- |
 | `/` | Full team narrative: hero, Members, About, Arsenal, Achievements, Writeups preview, planned competitions and footer |
-| `/account` | Google login for Players and Members, player username and request status |
-| `/account?membership=request` | Membership application for signed-in players |
+| `/account` | Google login for Hunters and Members, Hunter username and request status |
+| `/account?membership=request` | Membership application for signed-in Hunters |
 | `/events` | Public schedule with CTF, Workshop and Webinar filters and external links |
 | `/admin` | Password-protected team dashboard, available by direct URL |
 | `/achievements` | Full battle record with search, year filter, sort, rating chart and the mobile scoreboard |
@@ -84,23 +84,23 @@ Every social link is **hidden everywhere** while its variable is empty or unset.
 1. In [Google Auth Platform](https://console.cloud.google.com/auth/clients), configure the app audience and create an OAuth client of type **Web application**. Both login choices use this client and only request `openid email`.
 2. Register `http://localhost:3000/api/auth/google/callback` as an authorized redirect URI for local development. For production, register the exact deployed HTTPS origin followed by `/api/auth/google/callback`, for example `https://bl0odm0on.vercel.app/api/auth/google/callback`.
 3. Save `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env.local` and the deployment environment. Keep the secret out of Git. The callback defaults to `http://localhost:3000` during development and uses `NEXT_PUBLIC_SITE_URL` in production. If the browser uses another origin, set `GOOGLE_AUTH_ORIGIN` to that origin and register its callback too.
-4. Restart the server or redeploy. Open `/account` on the registered host and choose **Player** to create an account. Google sign-in stays disabled until credentials and storage are configured.
+4. Restart the server or redeploy. Open `/account` on the registered host and choose **Hunter** to create an account. Google sign-in stays disabled until credentials and storage are configured.
 
-Player sign-in returns to the homepage. Use **Set username** in the header to choose a unique account username. Usernames ignore case for uniqueness. Signing in alone does not publish a profile.
+Hunter sign-in returns to the homepage. Use **Set username** in the header to choose a unique account username. Usernames ignore case for uniqueness. Signing in alone does not publish a profile.
 
-**Request membership** opens an optional application. The player username prefills the CTFtime handle, which can be edited separately. Players submit their CTFtime profile URL, CTF categories, optional display name, bio and links, and a private reason for joining. Pending applicants can check their status or complete an older application. Declined applicants can reapply.
+**Request membership** opens an optional application. The Hunter username prefills the CTFtime handle, which can be edited separately. Hunters submit their CTFtime profile URL, CTF categories, optional display name, bio and links, and a private reason for joining. Pending applicants can check their status or complete an older application. Declined applicants can reapply.
 
 ## Editing team data
 
-Open `/admin` to manage player accounts, members, events, membership requests, competition results, the homepage tagline and About text. Set `ADMIN_PASSWORD` to a unique random value of at least 17 characters. For local development, set it in `.env.local` and restart the server.
+Open `/admin` to manage Hunter accounts, members, events, membership requests, competition results, the homepage tagline and About text. Set `ADMIN_PASSWORD` to a unique random value of at least 17 characters. For local development, set it in `.env.local` and restart the server.
 
-- **Players** lists accounts without approved membership. Search by username, email or status, edit usernames or open a pending request.
+- **Hunters** lists accounts without approved membership. Search by username, email or status, edit usernames or open a pending request.
 - **Requests** shows applications and verified emails. **Approve and publish** grants Member access and adds the profile to **Members** in one transaction. Only the profile is public.
-- **Members** manages public profiles. Manually adding a profile does not grant Google account access. Removing a member removes participation, points and the linked approval, returning the account to **Players**.
+- **Members** manages public profiles. Manually adding a profile does not grant Google account access. Removing a member removes participation, points and the linked approval, returning the account to **Hunters**.
 
 In **Events**, choose **Add event** and enter its name, type, start date and time in IST, HTTP or HTTPS redirect URL and description. Publishing makes it visible at `/events`. Use **Edit** to change any field or remove the listing. The homepage CTFtime calendar remains separate.
 
-Everyone can browse events. **Log in to join** takes visitors through Player sign-in and then opens the chosen event. Signed-in Players can use **Join event** directly. Approved Members and admin-only sessions do not grant Player access. Keep the destination out of public descriptions. The event provider controls access to its own website.
+Everyone can browse events. **Log in to join** takes visitors through Hunter sign-in and then opens the chosen event. Signed-in Hunters can use **Join event** directly. Approved Members and admin-only sessions do not grant Hunter access. Keep the destination out of public descriptions. The event provider controls access to its own website.
 
 When an event finishes, choose **Edit**, check **Mark as ended** and select **Publish**. It moves to **Previous Events** on the same page. Uncheck the box and publish again to return it to **Upcoming** or **Already started**, based on its start time.
 

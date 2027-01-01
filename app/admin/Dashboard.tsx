@@ -23,7 +23,7 @@ export function Login({ setupMessage }: { setupMessage: string }) {
     <section className="admin-login">
       <div>
         <h1>Team admin<span>.</span></h1>
-        <p>Manage members, player accounts, requests, results and events.</p>
+        <p>Manage members, Hunter accounts, requests, results and events.</p>
         {!setupMessage ? (
           <>
             <AdminPasswordForm />
@@ -40,13 +40,13 @@ export function Login({ setupMessage }: { setupMessage: string }) {
   );
 }
 
-const sections = ["Members", "Players", "Requests", "Results", "Participation", "Events", "Homepage"] as const;
+const sections = ["Members", "Hunters", "Requests", "Results", "Participation", "Events", "Homepage"] as const;
 const sectionIcons = {
-  Members: Users, Players: UserRound, Results: Trophy, Participation: ClipboardCheck,
+  Members: Users, Hunters: UserRound, Results: Trophy, Participation: ClipboardCheck,
   Events: CalendarDays, Requests: Inbox, Homepage: House,
 };
 const heading = {
-  Members: "Team members", Players: "Player accounts", Results: "Competition results", Participation: "CTF participation",
+  Members: "Team members", Hunters: "Hunter accounts", Results: "Competition results", Participation: "CTF participation",
   Events: "Community events", Requests: "Membership requests", Homepage: "Homepage",
 };
 const editLabel = { Members: "Add member", Results: "Add result", Events: "Add event", Homepage: "Edit text" };
@@ -85,13 +85,13 @@ export function Dashboard({ site, events, requests, accounts, motivations }: Das
   const listings = site.events.filter(item => matches(item.name, item.type, item.url));
   const applications = requests.filter(item => matches(item.email, item.handle, item.status, item.interests));
   const counts = {
-    Members: members.length, Players: accounts.length, Results: results.length, Events: site.events.length,
+    Members: members.length, Hunters: accounts.length, Results: results.length, Events: site.events.length,
     Requests: requests.filter(item => item.status === "pending").length,
     Homepage: null, Participation: null,
   };
   const empty = (section === "Events" && !listings.length) || (section === "Requests" && !applications.length)
     || (isRoster && !visibleMembers.length) || (section === "Results" && !visibleResults.length)
-    || (section === "Players" && !visibleAccounts.length)
+    || (section === "Hunters" && !visibleAccounts.length)
     || (participation && !visibleEvents.length);
 
   function participationCount(slug: string) {
@@ -145,14 +145,14 @@ export function Dashboard({ site, events, requests, accounts, motivations }: Das
             />
           </div>
         )}
-        {!participation && section !== "Requests" && section !== "Players" && <button className="primary" onClick={() => open({ section })}>
+        {!participation && section !== "Requests" && section !== "Hunters" && <button className="primary" onClick={() => open({ section })}>
           {section === "Homepage" ? <Pencil size={16} /> : <Plus size={18} />}
           {editLabel[section]}
         </button>}
       </div>
       <p role="status">{notice}</p>
       <div className="admin-list" key={section}>
-        {section === "Players" && visibleAccounts.map(account => (
+        {section === "Hunters" && visibleAccounts.map(account => (
           <div key={account.id} className="admin-row player-account-row">
             <div className="admin-name">
               {account.username ?? "Username not set"}
@@ -256,7 +256,7 @@ export function Dashboard({ site, events, requests, accounts, motivations }: Das
                 <p>No {participation ? "competitions" : section.toLowerCase()} match your search.</p>
                 <button onClick={() => setQuery("")}>Clear search</button>
               </>
-            ) : section === "Players" ? <p>No player accounts yet.</p>
+            ) : section === "Hunters" ? <p>No Hunter accounts yet.</p>
               : section === "Requests" ? <p>No membership requests yet.</p> : <p>No {participation ? "competitions" : section.toLowerCase()} published yet.</p>}
           </div>
         )}
@@ -286,7 +286,7 @@ function EditDialog({ editor, site, events, close }: DashboardProps & {
     if (event) return new Set(site.participation[event.url]?.players);
     return new Set(events.filter(item => site.participation[item.url]?.players.includes(player!.slug)).map(item => item.url));
   });
-  const label = account ? "player username" : section === "Members" ? "member" : section === "Events" ? "event" : "result";
+  const label = account ? "Hunter username" : section === "Members" ? "member" : section === "Events" ? "event" : "result";
   const heading = participation ? "CTF participation" : section === "Homepage" ? "Edit homepage" : (original ? "Edit " : "Add ") + label;
 
   useEffect(() => {
@@ -329,7 +329,7 @@ function EditDialog({ editor, site, events, close }: DashboardProps & {
         {removing && (
           <p>
             This will remove {player?.username ?? result?.name ?? listing?.name} from the public site.
-            {player && " This also removes participation, points and any linked approved request. The account returns to Players."}
+            {player && " This also removes participation, points and any linked approved request. The account returns to Hunters."}
             {result && site.participation[result.url] && !site.participation[result.url].startsAt &&
               " This will also remove the participant list for this result."}
           </p>
@@ -350,7 +350,7 @@ function EditDialog({ editor, site, events, close }: DashboardProps & {
           {account && <>
             <p>{account.email}</p>
             <input type="hidden" name="previous" value={account.username ?? ""} />
-            <label>Player username<input name="username" required maxLength={32} defaultValue={account.username ?? ""} /></label>
+            <label>Hunter username<input name="username" required maxLength={32} defaultValue={account.username ?? ""} /></label>
           </>}
           {section === "Members" && (
             <PlayerFields player={player} motivation={editor.motivation} motivationRequired={editor.hasRequest ?? false} />

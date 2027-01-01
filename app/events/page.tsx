@@ -41,7 +41,7 @@ async function Schedule({ title, events }: { title: string; events: CommunityEve
                 aria-label={"Join " + event.name + " in a new tab"}>
                 Join event <ArrowUpRight size={19} aria-hidden />
               </a>
-            ) : <span className="event-status">Players only</span>}
+            ) : <span className="event-status">Hunters only</span>}
           </li>
         ))}
       </ul>

@@ -21,7 +21,7 @@ export function RequestRow({ request }: { request: MembershipRequest }) {
       {request.profile?.bio && <p className="whitespace-pre-wrap"><b>Public bio</b> · {request.profile.bio}</p>}
       {request.profile && <PlayerLinks player={request.profile} />}
       {!request.profile && request.status === "pending" && (
-        <p>Waiting for the player to complete their public profile on the account page.</p>
+        <p>Waiting for the Hunter to complete their public profile on the account page.</p>
       )}
       <p className="whitespace-pre-wrap"><b>Reason for joining (private)</b> · {request.motivation}</p>
       {request.status === "pending" && (

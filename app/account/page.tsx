@@ -30,7 +30,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       <div className="account-content">
         {account ? (
           <>
-            <h1 className="section-title">{member ? "Blood Moon member" : "Player account"}<span className="text-crimson">.</span></h1>
+            <h1 className="section-title">{member ? "Blood Moon member" : "Hunter account"}<span className="text-crimson">.</span></h1>
             <div className="account-identity">
               <p>{account.email}</p>
               <form action={logout}><button>Sign out <LogOut size={16} aria-hidden /></button></form>
@@ -68,7 +68,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           <>
             <h1 className="section-title">Log in <span className="text-crimson">/</span> Sign up</h1>
             <AccountLogin enabled={googleEnabled} event={event ? { id: event.id, name: event.name } : undefined}>
-              {error === "member" && <p role="alert">This Google account doesn’t have member access. Log in as a Player to apply or check your request.</p>}
+              {error === "member" && <p role="alert">This Google account doesn’t have member access. Log in as a Hunter to apply or check your request.</p>}
               {error === "login" && <p role="alert">Google sign-in didn’t finish. Please try again with a verified account.</p>}
               {!googleEnabled && <p role="status">Google sign-in isn’t configured yet.{process.env.NODE_ENV === "development" && " See the Google sign-in setup in README.md."}</p>}
             </AccountLogin>
