@@ -14,7 +14,7 @@ import { eventTypes, type CommunityEvent } from "@/lib/events";
 import type { MembershipRequest, PlayerAccount } from "@/lib/accounts";
 import { formatPlannedDate, formatPlannedTime } from "@/lib/utils";
 import { RequestRow } from "./RequestRow";
-import { PlayerBio, PlayerIdentity, PlayerLinkFields } from "@/components/PlayerFields";
+import { PlayerFields } from "@/components/PlayerFields";
 import { AdminPasswordForm } from "./AdminPasswordForm";
 import { editPlayerUsername, publish, signOut } from "./actions";
 
@@ -51,16 +51,17 @@ const heading = {
 };
 const editLabel = { Members: "Add member", Results: "Add result", Events: "Add event", Homepage: "Edit text" };
 type Section = typeof sections[number];
-type Editor = { section: Section; account?: PlayerAccount; player?: Member; result?: Competition; event?: TeamEvent; listing?: CommunityEvent };
+type Editor = { section: Section; account?: PlayerAccount; player?: Member; hasRequest?: boolean; motivation?: string; result?: Competition; event?: TeamEvent; listing?: CommunityEvent };
 
 interface DashboardProps {
   site: SiteContent;
   events: TeamEvent[];
 }
 
-export function Dashboard({ site, events, requests, accounts }: DashboardProps & {
+export function Dashboard({ site, events, requests, accounts, motivations }: DashboardProps & {
   requests: MembershipRequest[];
   accounts: PlayerAccount[];
+  motivations: Map<string, string>;
 }) {
   const [section, setSection] = useState<Section>("Members");
   const [editing, setEditing] = useState<Editor | null>(null);
@@ -77,8 +78,8 @@ export function Dashboard({ site, events, requests, accounts }: DashboardProps &
   const visibleMembers = members.map(member => {
     const linked = approved.find(request => request.memberSlug
       ? request.memberSlug === member.slug : request.profile?.profileUrl === member.profileUrl);
-    return { member, email: linked?.email ?? null };
-  }).filter(({ member, email }) => matches(member.username, member.name, member.specialization, member.profileUrl, email));
+    return { member, linked };
+  }).filter(({ member, linked }) => matches(member.username, member.name, member.specialization, member.profileUrl, linked?.email ?? null));
   const visibleResults = results.filter(r => matches(r.name, r.year, r.url, "#" + r.rank));
   const visibleEvents = events.filter(event => matches(event.name, event.detail, event.url));
   const listings = site.events.filter(item => matches(item.name, item.type, item.url));
@@ -202,12 +203,12 @@ export function Dashboard({ site, events, requests, accounts }: DashboardProps &
             </div>
           );
         })}
-        {isRoster && visibleMembers.map(({ member: player, email }) => (
+        {isRoster && visibleMembers.map(({ member: player, linked }) => (
           <div key={player.slug} className="admin-row">
             <Link href={getMemberPageHref(player)} className="admin-name">
               {player.username}
               {player.name && <small>{player.name}</small>}
-              {email && <small>{email}</small>}
+              {linked && <small>{linked.email}</small>}
             </Link>
             <span>{player.specialization}</span>
             <a className="admin-profile" href={player.profileUrl} target="_blank" rel="noreferrer">
@@ -220,7 +221,9 @@ export function Dashboard({ site, events, requests, accounts }: DashboardProps &
             >
               {participationCount(player.slug)}
             </button>
-            <button aria-label={`Edit ${player.username}`} onClick={() => open({ section, player })}><Pencil size={14} aria-hidden /> Edit</button>
+            <button aria-label={`Edit ${player.username}`} onClick={() => open({
+              section, player, hasRequest: !!linked, motivation: linked?.motivation ?? motivations.get(player.slug),
+            })}><Pencil size={14} aria-hidden /> Edit</button>
           </div>
         ))}
         {section === "Results" && visibleResults.map(result => (
@@ -349,12 +352,9 @@ function EditDialog({ editor, site, events, close }: DashboardProps & {
             <input type="hidden" name="previous" value={account.username ?? ""} />
             <label>Player username<input name="username" required maxLength={32} defaultValue={account.username ?? ""} /></label>
           </>}
-          {section === "Members" && <>
-            <PlayerIdentity player={player} />
-            <label>Specialty (optional)<input name="specialization" defaultValue={player?.specialization ?? ""} maxLength={160} /></label>
-            <PlayerBio player={player} />
-            <PlayerLinkFields player={player} />
-          </>}
+          {section === "Members" && (
+            <PlayerFields player={player} motivation={editor.motivation} motivationRequired={editor.hasRequest ?? false} />
+          )}
           {section === "Events" && <>
             <label>Event name<input name="name" defaultValue={listing?.name} maxLength={100} required /></label>
             <label>Event type

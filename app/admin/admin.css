@@ -119,13 +119,14 @@
   overscroll-behavior: contain;
 }
 .admin dialog::backdrop { background: rgb(0 0 0 / .8); }
+.admin dialog:has(fieldset:not([hidden]) > .membership-fields) { width: min(65rem, 94vw); }
 body:has(.admin dialog[open]) { overflow: hidden; }
 .admin dialog .admin-bar { margin-bottom: 1.3rem; }
 .admin dialog .admin-bar button { padding: .6rem; }
-.admin fieldset:not([hidden]), .admin-scores { display: grid; gap: 1rem; }
+.admin form > fieldset:not([hidden]), .admin-scores { display: grid; gap: 1rem; min-width: 0; }
 .admin-scores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.admin label { display: grid; gap: .4rem; font-size: .9rem; color: #ddd; min-width: 0; }
-.admin input, .admin textarea, .admin select {
+.admin label:not(:where(.membership-fields *)) { display: grid; gap: .4rem; font-size: .9rem; color: #ddd; min-width: 0; }
+.admin :is(input, textarea, select):not(:where(.membership-fields *)) {
   width: 100%;
   padding: .65rem .8rem;
   background: #252525;
@@ -264,7 +265,7 @@ body:has(.admin dialog[open]) { overflow: hidden; }
 .admin .individual-score { width: 6.8rem; max-width: 33%; padding: .4rem .5rem; font-variant-numeric: tabular-nums; }
 .admin .individual-score:disabled { display: none; }
 .admin .event-ended { display: flex; align-items: center; gap: .65rem; cursor: pointer; }
-.admin input[type="checkbox"] {
+.admin input[type="checkbox"]:not(:where(.membership-fields *)) {
   width: 1.2rem;
   height: 1.2rem;
   flex-shrink: 0;

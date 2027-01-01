@@ -8,9 +8,8 @@ import { callbackPath, flowCookie, googleClient, googleEnabled } from "@/lib/goo
 import { endAccountSession, getAccount, setPlayerUsername } from "@/lib/accounts";
 import { getSite } from "@/lib/site";
 import { joinEventId } from "@/lib/events";
-import { profileConflict, readProfile } from "@/lib/player-profile";
+import { profileConflict, readMotivation, readProfile } from "@/lib/player-profile";
 import { sql } from "@/lib/storage";
-import { WRITEUP_CATEGORIES } from "@/data/writeups";
 
 export async function login(form: FormData) {
   const join = joinEventId(form.get("join"));
@@ -49,23 +48,17 @@ export async function saveUsername(_: string | null, form: FormData) {
 export async function applyForMembership(form: FormData) {
   const account = await getAccount();
   if (!account) redirect("/account");
-  const choices = new Set(form.getAll("interests"));
-  const categories = WRITEUP_CATEGORIES.filter(category => choices.has(category));
-  if (!categories.length || categories.length !== choices.size) return "Choose at least one listed CTF category.";
-  const interests = categories.join(", ");
-  const profile = readProfile(form, interests);
+  const profile = readProfile(form);
   if (typeof profile === "string") return profile;
   const conflict = profileConflict(profile, (await getSite()).players);
   if (conflict) return conflict;
-  const motivation = String(form.get("motivation") ?? "").trim();
-  if (!motivation || motivation.length > 1000) {
-    return "Tell us why you want to join in up to 1,000 characters.";
-  }
+  const reason = readMotivation(form);
+  if (typeof reason === "string") return reason;
 
   // A fresh request ID prevents a stale review from deciding a later application.
   const [saved] = await sql`
     INSERT INTO membership_requests (google_id, id, handle, interests, profile, motivation, submitted, status)
-    VALUES (${account.id}, ${crypto.randomUUID()}, ${profile.username}, ${interests}, ${JSON.stringify(profile)}, ${motivation}, ${new Date().toISOString()}, 'pending')
+    VALUES (${account.id}, ${crypto.randomUUID()}, ${profile.username}, ${profile.specialization}, ${JSON.stringify(profile)}, ${reason.motivation}, ${new Date().toISOString()}, 'pending')
     ON CONFLICT(google_id) DO UPDATE SET id = excluded.id, handle = excluded.handle,
       profile = excluded.profile, interests = excluded.interests, motivation = excluded.motivation,
       submitted = excluded.submitted, status = 'pending'

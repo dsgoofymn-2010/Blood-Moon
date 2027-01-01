@@ -1,0 +1,41 @@
+.membership-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  color: var(--text-primary);
+}
+.membership-fields label { display: grid; gap: .35rem; }
+.membership-fields :is(input:not([type="checkbox"]), textarea) {
+  background: #161616;
+  padding: .75rem;
+  border: 1px solid #454545;
+  border-radius: 5px;
+  width: 100%;
+  min-width: 0;
+}
+.membership-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem; }
+.membership-columns section { display: grid; align-content: start; gap: 1rem; border-top: 1px solid #383838; padding-top: 1.2rem; }
+.membership-columns h3 { font-weight: 600; font-size: 1.2rem; }
+.ctf-categories { min-width: 0; }
+.ctf-categories legend span { margin-left: .5rem; font-size: .875rem; color: #bbb; }
+.ctf-categories > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin-top: .5rem; }
+.membership-fields .ctf-categories label {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: 46px;
+  padding: .5rem .65rem;
+  line-height: 1.3;
+  border: 1px solid #454545;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.ctf-categories label:hover { border-color: #aaa; }
+.ctf-categories label:has(:checked) { border-color: var(--color-crimson); background: #250a09; }
+.ctf-categories input { flex: none; width: 1rem; height: 1rem; accent-color: var(--primary); }
+@media (max-width: 850px) {
+  .membership-columns { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+}
+@media (max-width: 420px) {
+  .membership-fields .ctf-categories label { padding-inline: .4rem; gap: .4rem; font-size: .875rem; }
+}

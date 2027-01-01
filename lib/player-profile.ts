@@ -1,4 +1,5 @@
 import { getMemberByUsername, type Member } from "@/data/members";
+import { WRITEUP_CATEGORIES } from "@/data/writeups";
 
 function field(form: FormData, key: string) {
   return String(form.get(key) ?? "").trim();
@@ -10,12 +11,36 @@ export function usernameError(username: string) {
   }
 }
 
-export function readProfile(form: FormData, categories?: string): Member | string {
+export function memberCategories(specialization?: string | null) {
+  const choices = specialization?.split(",").map(category => category.trim());
+  return WRITEUP_CATEGORIES.filter(category => choices?.includes(category));
+}
+
+export function readMotivation(form: FormData, required = true) {
+  const motivation = field(form, "motivation");
+  if ((required && !motivation) || motivation.length > 1000) {
+    return "Tell us why you want to join in up to 1,000 characters.";
+  }
+  return { motivation };
+}
+
+export function readProfile(form: FormData): (Member & { specialization: string }) | string;
+export function readProfile(form: FormData, current: Member | undefined): Member | string;
+export function readProfile(form: FormData, current?: Member): Member | string {
+  const choices = new Set(form.getAll("interests"));
+  const categories = WRITEUP_CATEGORIES.filter(category => choices.has(category));
+  const currentCategories = memberCategories(current?.specialization);
+  if (categories.length !== choices.size || (!categories.length && (!current || currentCategories.length))) {
+    return "Choose at least one listed CTF category.";
+  }
+  // Keep older free-text specialties when an edit leaves the recognized categories alone.
+  const specialization = current && categories.join(", ") === currentCategories.join(", ")
+    ? current.specialization
+    : categories.join(", ");
   const username = field(form, "username");
   const slug = username.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const profileUrl = field(form, "profileUrl").replace(/\/$/, "");
   const name = field(form, "name");
-  const specialization = categories ?? field(form, "specialization");
   const bio = field(form, "bio");
   const linkedin = field(form, "linkedin").split(/[?#]/)[0].replace(/\/$/, "");
   const tryhackme = field(form, "tryhackme").split(/[?#]/)[0].replace(/\/$/, "");
@@ -45,8 +70,8 @@ export function readProfile(form: FormData, categories?: string): Member | strin
   if (!/^https:\/\/ctftime\.org\/user\/[1-9]\d{0,11}$/.test(profileUrl)) {
     return "Enter a profile like https://ctftime.org/user/123.";
   }
-  if (name.length > 60 || specialization.length > 160 || bio.length > 500) {
-    return "Use up to 60 characters for names, 160 for specialties and 500 for bios.";
+  if (name.length > 60 || bio.length > 500) {
+    return "Use up to 60 characters for names and 500 for bios.";
   }
   return {
     github: github || null, website: website || null, joinedLabel: null,
@@ -54,7 +79,7 @@ export function readProfile(form: FormData, categories?: string): Member | strin
     linkedin: linkedin || null,
     tryhackme: tryhackme || null,
     name: name || null,
-    specialization: specialization || null,
+    specialization,
     bio: bio || null,
   };
 }

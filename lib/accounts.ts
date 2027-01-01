@@ -131,3 +131,8 @@ export async function listRequests(): Promise<MembershipRequest[]> {
     submitted: String(row.submitted), status: row.status as MembershipRequest["status"],
   }));
 }
+
+export async function listMemberMotivations() {
+  const rows = await sql`SELECT slug, motivation FROM member_motivations`;
+  return new Map(rows.map(row => [String(row.slug), String(row.motivation)]));
+}

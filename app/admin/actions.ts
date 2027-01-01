@@ -6,7 +6,7 @@ import { getMemberBySlug, type Member } from "@/data/members";
 import { endSession, isAdmin, startSession } from "@/lib/admin";
 import { sql, statement } from "@/lib/storage";
 import { setPlayerUsername } from "@/lib/accounts";
-import { profileConflict, readProfile } from "@/lib/player-profile";
+import { profileConflict, readMotivation, readProfile } from "@/lib/player-profile";
 import { eventTypes } from "@/lib/events";
 import { safeExternalUrl } from "@/lib/utils";
 import { updateParticipation } from "./participation";
@@ -46,10 +46,10 @@ function updateMember(site: SiteContent, form: FormData) {
       event.players = event.players.filter(slug => slug !== original);
       if (event.points) delete event.points[original];
     }
-    return { slug: null };
+    return null;
   }
 
-  const profile = readProfile(form);
+  const profile = readProfile(form, current);
   if (typeof profile === "string") return profile;
   const conflict = profileConflict(profile, players.filter(player => player !== current));
   if (conflict) return conflict;
@@ -67,22 +67,40 @@ function updateMember(site: SiteContent, form: FormData) {
       }
     }
   } else players.push(player);
-  return { slug };
+  return player;
 }
 
-async function linkedMembership(original: Member, slug: string | null) {
+async function membershipEdit(original: Member | undefined, player: Member | null, form: FormData) {
   // Before member_slug was stored, the submitted CTFtime profile identified the roster entry.
-  const approved = await sql`
+  const approved = original ? await sql`
     SELECT id, member_slug, profile FROM membership_requests
     WHERE status = 'approved' AND (member_slug = ${original.slug} OR member_slug IS NULL)
-  `;
-  const request = approved.find(row => row.member_slug === original.slug) ??
-    approved.find(row => row.profile && JSON.parse(String(row.profile)).profileUrl === original.profileUrl);
-  if (!request) return;
-  const id = String(request.id);
-  return slug
-    ? statement`UPDATE membership_requests SET member_slug = ${slug} WHERE id = ${id} AND status = 'approved' RETURNING id`
-    : statement`DELETE FROM membership_requests WHERE id = ${id} AND status = 'approved' RETURNING id`;
+  ` : [];
+  const request = approved.find(row => row.member_slug === original?.slug) ??
+    approved.find(row => !row.member_slug && row.profile && JSON.parse(String(row.profile)).profileUrl === original?.profileUrl);
+  const reason = player ? readMotivation(form, !!request) : { motivation: "" };
+  if (typeof reason === "string") return reason;
+  const { motivation } = reason;
+
+  if (request) {
+    const id = String(request.id);
+    return player ? statement`
+      UPDATE membership_requests SET member_slug = ${player.slug}, handle = ${player.username},
+        interests = ${player.specialization ?? ""}, profile = ${JSON.stringify(player)}, motivation = ${motivation}
+      WHERE id = ${id} AND status = 'approved' RETURNING id
+    ` : statement`DELETE FROM membership_requests WHERE id = ${id} AND status = 'approved' RETURNING id`;
+  }
+
+  const [existing] = original ? await sql`SELECT slug FROM member_motivations WHERE slug = ${original.slug}` : [];
+  if (existing) {
+    const slug = String(existing.slug);
+    return player && motivation ? statement`
+      UPDATE member_motivations SET slug = ${player.slug}, motivation = ${motivation} WHERE slug = ${slug} RETURNING slug
+    ` : statement`DELETE FROM member_motivations WHERE slug = ${slug} RETURNING slug`;
+  }
+  if (player && motivation) {
+    return statement`INSERT INTO member_motivations (slug, motivation) VALUES (${player.slug}, ${motivation}) RETURNING slug`;
+  }
 }
 
 function updateResult(site: SiteContent, form: FormData) {
@@ -207,9 +225,11 @@ export async function publish(form: FormData) {
   let membershipChange;
   if (section === "Members") {
     const original = getMemberBySlug(field(form, "original"), site.players);
-    const change = updateMember(site, form);
+    const player = updateMember(site, form);
+    if (typeof player === "string") return player;
+    const change = await membershipEdit(original, player, form);
     if (typeof change === "string") return change;
-    if (original) membershipChange = await linkedMembership(original, change.slug);
+    membershipChange = change;
   } else if (section === "Events") {
     error = updateEvent(site, form);
   } else if (section === "Results") {

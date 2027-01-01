@@ -3,8 +3,7 @@
 import { useActionState, useState, useTransition, type FormEvent } from "react";
 import { useFormStatus } from "react-dom";
 import { ArrowRight } from "lucide-react";
-import { WRITEUP_CATEGORIES, type WriteupCategory } from "@/data/writeups";
-import { PlayerBio, PlayerIdentity, PlayerLinkFields } from "@/components/PlayerFields";
+import { PlayerFields } from "@/components/PlayerFields";
 import { AdminPasswordForm } from "../admin/AdminPasswordForm";
 import { applyForMembership, login, saveUsername } from "./actions";
 
@@ -89,7 +88,6 @@ export function UsernameForm({ username }: { username: string | null }) {
 export function MembershipForm({ username }: { username: string | null }) {
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
-  const [selected, setSelected] = useState<WriteupCategory[]>([]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -106,40 +104,7 @@ export function MembershipForm({ username }: { username: string | null }) {
 
   return (
     <form className="membership-form" method="post" onSubmit={submit}>
-      <div className="membership-columns">
-        <section>
-          <h3>Member profile</h3>
-          <PlayerIdentity username={username ?? ""} />
-          <fieldset className="ctf-categories" disabled={pending}>
-            <legend>CTF categories <span>Choose one or more</span></legend>
-            <div>
-              {WRITEUP_CATEGORIES.map((category, index) => (
-                <label key={category}>
-                  <input
-                    type="checkbox"
-                    name="interests"
-                    value={category}
-                    checked={selected.includes(category)}
-                    required={index === 0 && !selected.length}
-                    onChange={({ target }) => setSelected(target.checked
-                      ? [...selected, category]
-                      : selected.filter(item => item !== category))}
-                  />
-                  {category}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <PlayerBio />
-        </section>
-        <section>
-          <h3>Profile links</h3>
-          <PlayerLinkFields />
-        </section>
-      </div>
-      <label>Why do you want to join Blood Moon? (private)
-        <textarea name="motivation" rows={3} maxLength={1000} required />
-      </label>
+      <PlayerFields username={username ?? ""} pending={pending} />
       {error && <p role="alert">{error}</p>}
       <button disabled={pending} className="btn btn--primary">
         {pending ? "Sending…" : "Request membership"} <ArrowRight size={17} aria-hidden />
